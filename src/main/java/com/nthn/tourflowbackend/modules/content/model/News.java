@@ -1,0 +1,31 @@
+package com.nthn.tourflowbackend.modules.content.model;
+
+import com.nthn.tourflowbackend.common.audit.CustomAuditable;
+import com.nthn.tourflowbackend.modules.tour.model.TourGroup;
+
+public interface News extends CustomAuditable<Integer> {
+
+  Boolean getActive();
+
+  News setActive(Boolean active);
+
+  String getDescription();
+
+  News setDescription(String description);
+
+  Integer getLikes();
+
+  News setLikes(Integer likes);
+
+  String getTitle();
+
+  News setTitle(String title);
+
+  TourGroup getTourGroup();
+
+  News setTourGroup(TourGroup tourGroup);
+
+  Integer getViews();
+
+  News setViews(Integer views);
+}
