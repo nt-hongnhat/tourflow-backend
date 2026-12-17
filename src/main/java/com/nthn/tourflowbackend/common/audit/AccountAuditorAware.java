@@ -12,9 +12,11 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
 
 /**
- * Provides the current auditor for auditing purposes in the application. This
- * class implements the {@link AuditorAware} interface to retrieve the current
- * authenticated user.
+ * Supplies the current account for persistence auditing.
+ *
+ * <p>Account resolution from the security principal and the configured
+ * default-account lookup are not implemented yet, so this provider currently
+ * returns an empty result.
  */
 @Component
 @RequiredArgsConstructor
@@ -38,6 +40,12 @@ public class AccountAuditorAware implements AuditorAware<Account> {
   //    @Value("${app.audit.default-admin-email}")
   //    private String defaultAdminEmail;
 
+  /**
+   * Resolves the account associated with the current authentication context.
+   *
+   * @return an empty optional until principal and default-account lookup are
+   *     implemented
+   */
   @NonNull
   @Override
   public Optional<Account> getCurrentAuditor() {
@@ -91,17 +99,15 @@ public class AccountAuditorAware implements AuditorAware<Account> {
       //            }
     }
 
-    log.warn("No authenticated user found. Using default admin.");
+    log.debug(
+        "No audit account could be resolved; audit user will remain unset.");
     return getDefaultAdminUser();
   }
 
   /**
-   * Retrieves the default admin user by searching for a user with the
-   * pre-configured admin email.
+   * Provides the configured default auditor when that lookup is implemented.
    *
-   * @return an {@code Optional} containing the default admin {@code User} if
-   *     found, or an empty {@code Optional} if no user is associated with the
-   *     admin email.
+   * @return an empty optional; default-account lookup is not implemented
    */
   private Optional<Account> getDefaultAdminUser() {
     // TODO: Implement default admin user retrieval logic

@@ -23,8 +23,8 @@ import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 import org.springframework.stereotype.Component;
 
 /**
- * The {@code CustomAuditingEntityListener} class extends the {@link
- * AuditingEntityListener} to provide custom auditing behavior for entities.
+ * Provides custom auditing behavior for entities alongside Spring Data JPA's
+ * {@link AuditingEntityListener}.
  *
  * <p>This listener automatically sets the deletion date, and the user who
  * deleted the entity when an entity marked as deleted is updated.
@@ -121,8 +121,8 @@ public class CustomAuditingEntityListener {
    *   <li>If annotated with {@link DeletedBy}, it is set to the current
    *       auditor's value.
    *   <li>If annotated with {@link DeletedDate}, it is set to the current
-   *       timestamp. Logs warnings or throws exceptions in case of issues
-   *       during the field update process.
+   *       timestamp. Missing auditors are reported by the entity auditing flow;
+   *       field access failures are propagated as exceptions.
    * </ul>
    *
    * @param baseEntity the entity object whose field needs to be updated based
@@ -140,17 +140,14 @@ public class CustomAuditingEntityListener {
           setFieldValue(declaredField, baseEntity, auditor.get());
         } else {
           log.warn(
-              "Current auditor is null for deleted entity: {}", baseEntity);
+              "No auditor is available for deleted {} with id={}",
+              baseEntity.getClass().getSimpleName(),
+              baseEntity.getId());
         }
       } else if (declaredField.isAnnotationPresent(DeletedDate.class)) {
         setFieldValue(declaredField, baseEntity, Instant.now());
       }
     } catch (final RuntimeException exception) {
-      log.error(
-          "Error handling annotated fields for {}: {}",
-          baseEntity,
-          declaredField.getName(),
-          exception);
       throw new EntityAccessException(
           AuditMessageCode.ANNOTATED_FIELD_SET_FAILED,
           exception,
@@ -183,8 +180,11 @@ public class CustomAuditingEntityListener {
 
     final Optional<Account> currentAuditor =
         accountAuditorAware.getCurrentAuditor();
-    if (currentAuditor.isEmpty()) {
-      log.warn("Current auditor is null for entity: {}", baseEntity);
+    if (currentAuditor.isEmpty() && !baseEntity.isDeleted()) {
+      log.warn(
+          "No auditor is available for {} with id={}",
+          baseEntity.getClass().getSimpleName(),
+          baseEntity.getId());
     }
 
     final LocalDateTime now = LocalDateTime.now();
@@ -265,10 +265,15 @@ public class CustomAuditingEntityListener {
     try {
       setter.invoke(target, value);
     } catch (final IllegalAccessException | InvocationTargetException e) {
+      final Object entityId =
+          target instanceof BaseAuditEntity<?> baseEntity
+              ? baseEntity.getId()
+              : null;
       log.error(
-          "Failed to invoke setter for field {} on entity: {}",
+          "Failed to invoke setter for field {} on {} with id={}",
           fieldName,
-          target,
+          target.getClass().getSimpleName(),
+          entityId,
           e);
       throw new EntityAccessException(
           AuditMessageCode.SETTER_INVOCATION_FAILED, e, fieldName);
@@ -298,8 +303,9 @@ public class CustomAuditingEntityListener {
       }
     }
     log.warn(
-        "Field {} not found in class hierarchy for entity: {}",
+        "Field {} not found in the class hierarchy for {} with id={}",
         fieldName,
-        baseEntity);
+        baseEntity.getClass().getSimpleName(),
+        baseEntity.getId());
   }
 }

@@ -9,9 +9,11 @@ import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 
 /**
- * Custom implementation of {@link UserDetails} to represent an authenticated
- * user. This class wraps a {@link Account} object and provides Spring Security
- * with user details.
+ * Adapts an {@link Account} and its authorities to Spring Security's {@link
+ * UserDetails} contract.
+ *
+ * <p>Credential and username lookup are not implemented yet; the corresponding
+ * methods currently return {@code null}.
  */
 @Getter
 @Setter
@@ -21,10 +23,9 @@ public class AccountPrincipal implements UserDetails {
   private final Collection<? extends GrantedAuthority> authorities;
 
   /**
-   * Returns the password used to authenticate the user. Ensures the password is
-   * hashed before returning.
+   * Returns the credential expected by Spring Security.
    *
-   * @return The hashed password.
+   * @return {@code null}; credential lookup is not implemented
    */
   @Override
   public String getPassword() {
@@ -33,9 +34,9 @@ public class AccountPrincipal implements UserDetails {
   }
 
   /**
-   * Returns the username used to authenticate the user.
+   * Returns the username expected by Spring Security.
    *
-   * @return The username.
+   * @return {@code null}; username lookup is not implemented
    */
   @Override
   public String getUsername() {
