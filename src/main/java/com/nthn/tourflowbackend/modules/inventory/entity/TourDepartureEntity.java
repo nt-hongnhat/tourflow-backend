@@ -1,0 +1,56 @@
+package com.nthn.tourflowbackend.modules.inventory.entity;
+
+import com.nthn.tourflowbackend.common.audit.BaseAuditEntity;
+import com.nthn.tourflowbackend.modules.inventory.model.TourDeparture;
+import com.nthn.tourflowbackend.modules.tour.entity.TourEntity;
+import com.nthn.tourflowbackend.modules.tour.model.Tour;
+import jakarta.persistence.*;
+import java.time.LocalDate;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+import lombok.experimental.Accessors;
+import lombok.experimental.SuperBuilder;
+
+@Entity
+@Table(name = "tour_departure")
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
+@SuperBuilder
+@Accessors(chain = true)
+public class TourDepartureEntity extends BaseAuditEntity<Integer>
+    implements TourDeparture {
+
+  @Column(name = "available_slot", nullable = false)
+  private Integer availableSlot;
+
+  @Column(name = "departure_date", nullable = false)
+  private LocalDate departureDate;
+
+  @Id
+  @GeneratedValue(strategy = GenerationType.IDENTITY)
+  @Column(name = "id", nullable = false)
+  private Integer id;
+
+  @Column(name = "max_slot", nullable = false)
+  private Integer maxSlot;
+
+  @Column(name = "return_date", nullable = false)
+  private LocalDate returnDate;
+
+  @Column(name = "status", length = 30, nullable = false)
+  private String status;
+
+  @ManyToOne(fetch = FetchType.LAZY, optional = false)
+  @JoinColumn(name = "tour_id", nullable = false)
+  private TourEntity tour;
+
+  @Override
+  public TourDeparture setTour(final Tour tour) {
+    this.tour = (TourEntity) tour;
+    return this;
+  }
+}
