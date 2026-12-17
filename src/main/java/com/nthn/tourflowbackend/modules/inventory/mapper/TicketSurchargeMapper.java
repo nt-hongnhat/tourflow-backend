@@ -18,7 +18,7 @@ public interface TicketSurchargeMapper {
   @Mapping(
       target = "id",
       expression =
-          "java(new TicketSurchargeId(request.tourTicketId(), request.surchargeId()))")
+          "java(new com.nthn.tourflowbackend.modules.inventory.model.TicketSurchargeId(request.tourTicketId(), request.surchargeId()))")
   TicketSurchargeEntity toEntity(TicketSurchargeCreateRequest request);
 
   @Mapping(

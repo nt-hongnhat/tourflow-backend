@@ -18,7 +18,7 @@ public interface AgencyEmployeeMapper {
   @Mapping(
       target = "id",
       expression =
-          "java(new AgencyEmployeeId(request.agencyId(), request.employeeId()))")
+          "java(new com.nthn.tourflowbackend.modules.profile.model.AgencyEmployeeId(request.agencyId(), request.employeeId()))")
   AgencyEmployeeEntity toEntity(AgencyEmployeeCreateRequest request);
 
   @Mapping(

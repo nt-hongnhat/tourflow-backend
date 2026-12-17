@@ -18,7 +18,7 @@ public interface TourDestinationMapper {
   @Mapping(
       target = "id",
       expression =
-          "java(new TourDestinationId(request.tourId(), request.placeId()))")
+          "java(new com.nthn.tourflowbackend.modules.tour.model.TourDestinationId(request.tourId(), request.placeId()))")
   TourDestinationEntity toEntity(TourDestinationCreateRequest request);
 
   @Mapping(

@@ -22,7 +22,7 @@ public interface RolePermissionMapper {
   @Mapping(
       target = "id",
       expression =
-          "java(new RolePermissionId(request.roleId(), request.permissionId()))")
+          "java(new com.nthn.tourflowbackend.modules.iam.model.RolePermissionId(request.roleId(), request.permissionId()))")
   RolePermissionEntity toEntity(RolePermissionCreateRequest request);
 
   @Mapping(

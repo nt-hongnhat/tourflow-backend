@@ -22,7 +22,7 @@ public interface AccountRoleMapper {
   @Mapping(
       target = "id",
       expression =
-          "java(new AccountRoleId(request.accountId(), request.roleId()))")
+          "java(new com.nthn.tourflowbackend.modules.iam.model.AccountRoleId(request.accountId(), request.roleId()))")
   @Mapping(
       target = "assignedAt",
       expression =
