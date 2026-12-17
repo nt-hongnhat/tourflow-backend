@@ -11,6 +11,7 @@ import lombok.experimental.Accessors;
 import lombok.experimental.SuperBuilder;
 
 @Entity
+@Table(name = "account")
 @Getter
 @Setter
 @NoArgsConstructor
