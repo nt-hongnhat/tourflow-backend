@@ -1,14 +1,20 @@
 package com.nthn.tourflowbackend.modules.profile.entity;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.nthn.tourflowbackend.common.audit.BaseAuditEntity;
+import com.nthn.tourflowbackend.modules.booking.entity.BookingEntity;
 import com.nthn.tourflowbackend.modules.iam.entity.AccountEntity;
 import com.nthn.tourflowbackend.modules.iam.model.Account;
 import com.nthn.tourflowbackend.modules.profile.model.Customer;
 import jakarta.persistence.*;
+import java.util.ArrayList;
+import java.util.List;
 import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import lombok.ToString;
 import lombok.experimental.Accessors;
 import lombok.experimental.SuperBuilder;
 
@@ -26,6 +32,12 @@ public class CustomerEntity extends BaseAuditEntity<Integer>
   @OneToOne(fetch = FetchType.LAZY)
   @JoinColumn(name = "account_id", unique = true)
   private AccountEntity account;
+
+  @OneToMany(mappedBy = "customer", fetch = FetchType.LAZY)
+  @JsonIgnore
+  @ToString.Exclude
+  @Builder.Default
+  private List<BookingEntity> bookings = new ArrayList<>();
 
   @Column(name = "active", nullable = false)
   private Boolean active;

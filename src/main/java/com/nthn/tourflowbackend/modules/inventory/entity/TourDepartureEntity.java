@@ -1,15 +1,20 @@
 package com.nthn.tourflowbackend.modules.inventory.entity;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.nthn.tourflowbackend.common.audit.BaseAuditEntity;
 import com.nthn.tourflowbackend.modules.inventory.model.TourDeparture;
 import com.nthn.tourflowbackend.modules.tour.entity.TourEntity;
 import com.nthn.tourflowbackend.modules.tour.model.Tour;
 import jakarta.persistence.*;
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
 import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import lombok.ToString;
 import lombok.experimental.Accessors;
 import lombok.experimental.SuperBuilder;
 
@@ -43,6 +48,12 @@ public class TourDepartureEntity extends BaseAuditEntity<Integer>
 
   @Column(name = "status", length = 30, nullable = false)
   private String status;
+
+  @OneToMany(mappedBy = "departure", fetch = FetchType.LAZY)
+  @JsonIgnore
+  @ToString.Exclude
+  @Builder.Default
+  private List<TourTicketEntity> tourTickets = new ArrayList<>();
 
   @ManyToOne(fetch = FetchType.LAZY, optional = false)
   @JoinColumn(name = "tour_id", nullable = false)

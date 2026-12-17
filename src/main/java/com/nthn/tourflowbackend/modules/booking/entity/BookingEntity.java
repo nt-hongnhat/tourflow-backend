@@ -1,15 +1,20 @@
 package com.nthn.tourflowbackend.modules.booking.entity;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.nthn.tourflowbackend.common.audit.BaseAuditEntity;
 import com.nthn.tourflowbackend.modules.booking.model.Booking;
 import com.nthn.tourflowbackend.modules.profile.entity.CustomerEntity;
 import com.nthn.tourflowbackend.modules.profile.model.Customer;
 import jakarta.persistence.*;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import lombok.ToString;
 import lombok.experimental.Accessors;
 import lombok.experimental.SuperBuilder;
 
@@ -25,6 +30,12 @@ public class BookingEntity extends BaseAuditEntity<Integer> implements Booking {
 
   @Column(name = "booking_date", nullable = false)
   private LocalDateTime bookingDate;
+
+  @OneToMany(mappedBy = "booking", fetch = FetchType.LAZY)
+  @JsonIgnore
+  @ToString.Exclude
+  @Builder.Default
+  private List<BookingDetailEntity> bookingDetails = new ArrayList<>();
 
   @ManyToOne(fetch = FetchType.LAZY, optional = false)
   @JoinColumn(name = "customer_id", nullable = false)

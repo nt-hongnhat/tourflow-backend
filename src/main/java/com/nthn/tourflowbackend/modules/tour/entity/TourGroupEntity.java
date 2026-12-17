@@ -1,13 +1,19 @@
 package com.nthn.tourflowbackend.modules.tour.entity;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.nthn.tourflowbackend.common.audit.BaseAuditEntity;
+import com.nthn.tourflowbackend.modules.content.entity.NewsEntity;
 import com.nthn.tourflowbackend.modules.tour.model.Category;
 import com.nthn.tourflowbackend.modules.tour.model.TourGroup;
 import jakarta.persistence.*;
+import java.util.ArrayList;
+import java.util.List;
 import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import lombok.ToString;
 import lombok.experimental.Accessors;
 import lombok.experimental.SuperBuilder;
 
@@ -37,8 +43,20 @@ public class TourGroupEntity extends BaseAuditEntity<Integer>
   @Column(name = "name", length = 100, nullable = false)
   private String name;
 
+  @OneToMany(mappedBy = "tourGroup", fetch = FetchType.LAZY)
+  @JsonIgnore
+  @ToString.Exclude
+  @Builder.Default
+  private List<NewsEntity> news = new ArrayList<>();
+
   @Column(name = "slug", length = 120, nullable = false)
   private String slug;
+
+  @OneToMany(mappedBy = "tourGroup", fetch = FetchType.LAZY)
+  @JsonIgnore
+  @ToString.Exclude
+  @Builder.Default
+  private List<TourEntity> tours = new ArrayList<>();
 
   @Override
   public TourGroup setCategory(final Category category) {
