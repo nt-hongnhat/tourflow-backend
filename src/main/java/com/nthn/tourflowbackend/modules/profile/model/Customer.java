@@ -1,7 +1,9 @@
 package com.nthn.tourflowbackend.modules.profile.model;
 
 import com.nthn.tourflowbackend.common.audit.CustomAuditable;
+import com.nthn.tourflowbackend.modules.booking.model.Booking;
 import com.nthn.tourflowbackend.modules.iam.model.Account;
+import java.util.List;
 
 public interface Customer extends CustomAuditable<Integer> {
 
@@ -12,6 +14,10 @@ public interface Customer extends CustomAuditable<Integer> {
   Boolean getActive();
 
   Customer setActive(Boolean active);
+
+  List<Booking> getBookings();
+
+  Customer setBookings(List<Booking> bookings);
 
   String getAddress();
 

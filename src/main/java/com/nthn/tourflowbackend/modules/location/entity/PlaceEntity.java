@@ -4,11 +4,15 @@ import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.nthn.tourflowbackend.common.audit.BaseAuditEntity;
 import com.nthn.tourflowbackend.modules.location.model.District;
 import com.nthn.tourflowbackend.modules.location.model.Place;
+import com.nthn.tourflowbackend.modules.location.model.PlaceImage;
 import com.nthn.tourflowbackend.modules.tour.entity.TourDestinationEntity;
 import com.nthn.tourflowbackend.modules.tour.entity.TourEntity;
+import com.nthn.tourflowbackend.modules.tour.model.Tour;
+import com.nthn.tourflowbackend.modules.tour.model.TourDestination;
 import jakarta.persistence.*;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Collectors;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
@@ -68,8 +72,77 @@ public class PlaceEntity extends BaseAuditEntity<Integer> implements Place {
   private List<TourDestinationEntity> tourDestinations = new ArrayList<>();
 
   @Override
+  @SuppressWarnings("unchecked")
+  public List<Tour> getDepartureTours() {
+    return (List<Tour>) (List<?>) departureTours;
+  }
+
+  @Override
+  public Place setDepartureTours(final List<Tour> departureTours) {
+    this.departureTours =
+        departureTours == null
+            ? new ArrayList<>()
+            : departureTours.stream()
+                .map(TourEntity.class::cast)
+                .collect(Collectors.toCollection(ArrayList::new));
+    return this;
+  }
+
+  @Override
+  @SuppressWarnings("unchecked")
+  public List<Tour> getDestinationTours() {
+    return (List<Tour>) (List<?>) destinationTours;
+  }
+
+  @Override
+  public Place setDestinationTours(final List<Tour> destinationTours) {
+    this.destinationTours =
+        destinationTours == null
+            ? new ArrayList<>()
+            : destinationTours.stream()
+                .map(TourEntity.class::cast)
+                .collect(Collectors.toCollection(ArrayList::new));
+    return this;
+  }
+
+  @Override
   public Place setDistrict(final District district) {
     this.district = (DistrictEntity) district;
+    return this;
+  }
+
+  @Override
+  @SuppressWarnings("unchecked")
+  public List<PlaceImage> getPlaceImages() {
+    return (List<PlaceImage>) (List<?>) placeImages;
+  }
+
+  @Override
+  public Place setPlaceImages(final List<PlaceImage> placeImages) {
+    this.placeImages =
+        placeImages == null
+            ? new ArrayList<>()
+            : placeImages.stream()
+                .map(PlaceImageEntity.class::cast)
+                .collect(Collectors.toCollection(ArrayList::new));
+    return this;
+  }
+
+  @Override
+  @SuppressWarnings("unchecked")
+  public List<TourDestination> getTourDestinations() {
+    return (List<TourDestination>) (List<?>) tourDestinations;
+  }
+
+  @Override
+  public Place setTourDestinations(
+      final List<TourDestination> tourDestinations) {
+    this.tourDestinations =
+        tourDestinations == null
+            ? new ArrayList<>()
+            : tourDestinations.stream()
+                .map(TourDestinationEntity.class::cast)
+                .collect(Collectors.toCollection(ArrayList::new));
     return this;
   }
 }

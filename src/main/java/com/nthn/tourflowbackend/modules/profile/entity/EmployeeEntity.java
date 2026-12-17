@@ -4,11 +4,13 @@ import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.nthn.tourflowbackend.common.audit.BaseAuditEntity;
 import com.nthn.tourflowbackend.modules.iam.entity.AccountEntity;
 import com.nthn.tourflowbackend.modules.iam.model.Account;
+import com.nthn.tourflowbackend.modules.profile.model.AgencyEmployee;
 import com.nthn.tourflowbackend.modules.profile.model.Employee;
 import jakarta.persistence.*;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Collectors;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
@@ -68,6 +70,24 @@ public class EmployeeEntity extends BaseAuditEntity<Integer>
   @Override
   public Employee setAccount(final Account account) {
     this.account = (AccountEntity) account;
+    return this;
+  }
+
+  @Override
+  @SuppressWarnings("unchecked")
+  public List<AgencyEmployee> getAgencyEmployees() {
+    return (List<AgencyEmployee>) (List<?>) agencyEmployees;
+  }
+
+  @Override
+  public Employee setAgencyEmployees(
+      final List<AgencyEmployee> agencyEmployees) {
+    this.agencyEmployees =
+        agencyEmployees == null
+            ? new ArrayList<>()
+            : agencyEmployees.stream()
+                .map(AgencyEmployeeEntity.class::cast)
+                .collect(Collectors.toCollection(ArrayList::new));
     return this;
   }
 }

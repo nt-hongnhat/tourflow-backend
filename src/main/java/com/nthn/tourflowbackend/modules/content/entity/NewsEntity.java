@@ -2,12 +2,15 @@ package com.nthn.tourflowbackend.modules.content.entity;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.nthn.tourflowbackend.common.audit.BaseAuditEntity;
+import com.nthn.tourflowbackend.modules.content.model.Comment;
 import com.nthn.tourflowbackend.modules.content.model.News;
+import com.nthn.tourflowbackend.modules.content.model.NewsImage;
 import com.nthn.tourflowbackend.modules.tour.entity.TourGroupEntity;
 import com.nthn.tourflowbackend.modules.tour.model.TourGroup;
 import jakarta.persistence.*;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Collectors;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
@@ -62,6 +65,40 @@ public class NewsEntity extends BaseAuditEntity<Integer> implements News {
 
   @Column(name = "views", nullable = false)
   private Integer views;
+
+  @Override
+  @SuppressWarnings("unchecked")
+  public List<Comment> getComments() {
+    return (List<Comment>) (List<?>) comments;
+  }
+
+  @Override
+  public News setComments(final List<Comment> comments) {
+    this.comments =
+        comments == null
+            ? new ArrayList<>()
+            : comments.stream()
+                .map(CommentEntity.class::cast)
+                .collect(Collectors.toCollection(ArrayList::new));
+    return this;
+  }
+
+  @Override
+  @SuppressWarnings("unchecked")
+  public List<NewsImage> getImages() {
+    return (List<NewsImage>) (List<?>) images;
+  }
+
+  @Override
+  public News setImages(final List<NewsImage> images) {
+    this.images =
+        images == null
+            ? new ArrayList<>()
+            : images.stream()
+                .map(NewsImageEntity.class::cast)
+                .collect(Collectors.toCollection(ArrayList::new));
+    return this;
+  }
 
   @Override
   public News setTourGroup(final TourGroup tourGroup) {

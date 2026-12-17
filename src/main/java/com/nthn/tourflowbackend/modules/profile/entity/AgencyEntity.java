@@ -3,10 +3,13 @@ package com.nthn.tourflowbackend.modules.profile.entity;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.nthn.tourflowbackend.common.audit.BaseAuditEntity;
 import com.nthn.tourflowbackend.modules.inventory.entity.TourTicketEntity;
+import com.nthn.tourflowbackend.modules.inventory.model.TourTicket;
 import com.nthn.tourflowbackend.modules.profile.model.Agency;
+import com.nthn.tourflowbackend.modules.profile.model.AgencyEmployee;
 import jakarta.persistence.*;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Collectors;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
@@ -54,4 +57,38 @@ public class AgencyEntity extends BaseAuditEntity<Integer> implements Agency {
   @ToString.Exclude
   @Builder.Default
   private List<TourTicketEntity> tourTickets = new ArrayList<>();
+
+  @Override
+  @SuppressWarnings("unchecked")
+  public List<AgencyEmployee> getAgencyEmployees() {
+    return (List<AgencyEmployee>) (List<?>) agencyEmployees;
+  }
+
+  @Override
+  public Agency setAgencyEmployees(final List<AgencyEmployee> agencyEmployees) {
+    this.agencyEmployees =
+        agencyEmployees == null
+            ? new ArrayList<>()
+            : agencyEmployees.stream()
+                .map(AgencyEmployeeEntity.class::cast)
+                .collect(Collectors.toCollection(ArrayList::new));
+    return this;
+  }
+
+  @Override
+  @SuppressWarnings("unchecked")
+  public List<TourTicket> getTourTickets() {
+    return (List<TourTicket>) (List<?>) tourTickets;
+  }
+
+  @Override
+  public Agency setTourTickets(final List<TourTicket> tourTickets) {
+    this.tourTickets =
+        tourTickets == null
+            ? new ArrayList<>()
+            : tourTickets.stream()
+                .map(TourTicketEntity.class::cast)
+                .collect(Collectors.toCollection(ArrayList::new));
+    return this;
+  }
 }

@@ -3,12 +3,14 @@ package com.nthn.tourflowbackend.modules.profile.entity;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.nthn.tourflowbackend.common.audit.BaseAuditEntity;
 import com.nthn.tourflowbackend.modules.booking.entity.BookingEntity;
+import com.nthn.tourflowbackend.modules.booking.model.Booking;
 import com.nthn.tourflowbackend.modules.iam.entity.AccountEntity;
 import com.nthn.tourflowbackend.modules.iam.model.Account;
 import com.nthn.tourflowbackend.modules.profile.model.Customer;
 import jakarta.persistence.*;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Collectors;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
@@ -68,6 +70,23 @@ public class CustomerEntity extends BaseAuditEntity<Integer>
   @Override
   public Customer setAccount(final Account account) {
     this.account = (AccountEntity) account;
+    return this;
+  }
+
+  @Override
+  @SuppressWarnings("unchecked")
+  public List<Booking> getBookings() {
+    return (List<Booking>) (List<?>) bookings;
+  }
+
+  @Override
+  public Customer setBookings(final List<Booking> bookings) {
+    this.bookings =
+        bookings == null
+            ? new ArrayList<>()
+            : bookings.stream()
+                .map(BookingEntity.class::cast)
+                .collect(Collectors.toCollection(ArrayList::new));
     return this;
   }
 }

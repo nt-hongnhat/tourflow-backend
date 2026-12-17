@@ -2,12 +2,17 @@ package com.nthn.tourflowbackend.modules.content.model;
 
 import com.nthn.tourflowbackend.common.audit.CustomAuditable;
 import com.nthn.tourflowbackend.modules.tour.model.TourGroup;
+import java.util.List;
 
 public interface News extends CustomAuditable<Integer> {
 
   Boolean getActive();
 
   News setActive(Boolean active);
+
+  List<Comment> getComments();
+
+  News setComments(List<Comment> comments);
 
   String getDescription();
 
@@ -20,6 +25,10 @@ public interface News extends CustomAuditable<Integer> {
   String getTitle();
 
   News setTitle(String title);
+
+  List<NewsImage> getImages();
+
+  News setImages(List<NewsImage> images);
 
   TourGroup getTourGroup();
 

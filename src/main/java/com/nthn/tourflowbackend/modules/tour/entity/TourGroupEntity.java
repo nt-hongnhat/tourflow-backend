@@ -3,11 +3,14 @@ package com.nthn.tourflowbackend.modules.tour.entity;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.nthn.tourflowbackend.common.audit.BaseAuditEntity;
 import com.nthn.tourflowbackend.modules.content.entity.NewsEntity;
+import com.nthn.tourflowbackend.modules.content.model.News;
 import com.nthn.tourflowbackend.modules.tour.model.Category;
+import com.nthn.tourflowbackend.modules.tour.model.Tour;
 import com.nthn.tourflowbackend.modules.tour.model.TourGroup;
 import jakarta.persistence.*;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Collectors;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
@@ -61,6 +64,40 @@ public class TourGroupEntity extends BaseAuditEntity<Integer>
   @Override
   public TourGroup setCategory(final Category category) {
     this.category = (CategoryEntity) category;
+    return this;
+  }
+
+  @Override
+  @SuppressWarnings("unchecked")
+  public List<News> getNews() {
+    return (List<News>) (List<?>) news;
+  }
+
+  @Override
+  public TourGroup setNews(final List<News> news) {
+    this.news =
+        news == null
+            ? new ArrayList<>()
+            : news.stream()
+                .map(NewsEntity.class::cast)
+                .collect(Collectors.toCollection(ArrayList::new));
+    return this;
+  }
+
+  @Override
+  @SuppressWarnings("unchecked")
+  public List<Tour> getTours() {
+    return (List<Tour>) (List<?>) tours;
+  }
+
+  @Override
+  public TourGroup setTours(final List<Tour> tours) {
+    this.tours =
+        tours == null
+            ? new ArrayList<>()
+            : tours.stream()
+                .map(TourEntity.class::cast)
+                .collect(Collectors.toCollection(ArrayList::new));
     return this;
   }
 }

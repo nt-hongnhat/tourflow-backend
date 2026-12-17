@@ -3,9 +3,11 @@ package com.nthn.tourflowbackend.modules.iam.entity;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.nthn.tourflowbackend.common.audit.BaseAuditEntity;
 import com.nthn.tourflowbackend.modules.iam.model.Permission;
+import com.nthn.tourflowbackend.modules.iam.model.RolePermission;
 import jakarta.persistence.*;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Collectors;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
@@ -48,4 +50,22 @@ public class PermissionEntity extends BaseAuditEntity<Integer>
   @ToString.Exclude
   @Builder.Default
   private List<RolePermissionEntity> rolePermissions = new ArrayList<>();
+
+  @Override
+  @SuppressWarnings("unchecked")
+  public List<RolePermission> getRolePermissions() {
+    return (List<RolePermission>) (List<?>) rolePermissions;
+  }
+
+  @Override
+  public Permission setRolePermissions(
+      final List<RolePermission> rolePermissions) {
+    this.rolePermissions =
+        rolePermissions == null
+            ? new ArrayList<>()
+            : rolePermissions.stream()
+                .map(RolePermissionEntity.class::cast)
+                .collect(Collectors.toCollection(ArrayList::new));
+    return this;
+  }
 }

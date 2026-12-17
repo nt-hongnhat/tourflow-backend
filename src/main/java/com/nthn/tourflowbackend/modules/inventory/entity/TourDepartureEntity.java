@@ -3,12 +3,14 @@ package com.nthn.tourflowbackend.modules.inventory.entity;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.nthn.tourflowbackend.common.audit.BaseAuditEntity;
 import com.nthn.tourflowbackend.modules.inventory.model.TourDeparture;
+import com.nthn.tourflowbackend.modules.inventory.model.TourTicket;
 import com.nthn.tourflowbackend.modules.tour.entity.TourEntity;
 import com.nthn.tourflowbackend.modules.tour.model.Tour;
 import jakarta.persistence.*;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Collectors;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
@@ -58,6 +60,23 @@ public class TourDepartureEntity extends BaseAuditEntity<Integer>
   @ManyToOne(fetch = FetchType.LAZY, optional = false)
   @JoinColumn(name = "tour_id", nullable = false)
   private TourEntity tour;
+
+  @Override
+  @SuppressWarnings("unchecked")
+  public List<TourTicket> getTourTickets() {
+    return (List<TourTicket>) (List<?>) tourTickets;
+  }
+
+  @Override
+  public TourDeparture setTourTickets(final List<TourTicket> tourTickets) {
+    this.tourTickets =
+        tourTickets == null
+            ? new ArrayList<>()
+            : tourTickets.stream()
+                .map(TourTicketEntity.class::cast)
+                .collect(Collectors.toCollection(ArrayList::new));
+    return this;
+  }
 
   @Override
   public TourDeparture setTour(final Tour tour) {

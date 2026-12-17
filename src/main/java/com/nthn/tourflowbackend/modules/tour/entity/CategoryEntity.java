@@ -3,9 +3,11 @@ package com.nthn.tourflowbackend.modules.tour.entity;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.nthn.tourflowbackend.common.audit.BaseAuditEntity;
 import com.nthn.tourflowbackend.modules.tour.model.Category;
+import com.nthn.tourflowbackend.modules.tour.model.TourGroup;
 import jakarta.persistence.*;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Collectors;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
@@ -45,4 +47,21 @@ public class CategoryEntity extends BaseAuditEntity<Integer>
   @ToString.Exclude
   @Builder.Default
   private List<TourGroupEntity> tourGroups = new ArrayList<>();
+
+  @Override
+  @SuppressWarnings("unchecked")
+  public List<TourGroup> getTourGroups() {
+    return (List<TourGroup>) (List<?>) tourGroups;
+  }
+
+  @Override
+  public Category setTourGroups(final List<TourGroup> tourGroups) {
+    this.tourGroups =
+        tourGroups == null
+            ? new ArrayList<>()
+            : tourGroups.stream()
+                .map(TourGroupEntity.class::cast)
+                .collect(Collectors.toCollection(ArrayList::new));
+    return this;
+  }
 }

@@ -3,6 +3,7 @@ package com.nthn.tourflowbackend.modules.profile.model;
 import com.nthn.tourflowbackend.common.audit.CustomAuditable;
 import com.nthn.tourflowbackend.modules.iam.model.Account;
 import java.time.LocalDate;
+import java.util.List;
 
 public interface Employee extends CustomAuditable<Integer> {
 
@@ -33,6 +34,10 @@ public interface Employee extends CustomAuditable<Integer> {
   String getIdCard();
 
   Employee setIdCard(String idCard);
+
+  List<AgencyEmployee> getAgencyEmployees();
+
+  Employee setAgencyEmployees(List<AgencyEmployee> agencyEmployees);
 
   String getPhone();
 

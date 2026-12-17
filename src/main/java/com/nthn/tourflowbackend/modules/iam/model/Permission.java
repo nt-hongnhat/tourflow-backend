@@ -1,6 +1,7 @@
 package com.nthn.tourflowbackend.modules.iam.model;
 
 import com.nthn.tourflowbackend.common.audit.CustomAuditable;
+import java.util.List;
 
 public interface Permission extends CustomAuditable<Integer> {
 
@@ -15,6 +16,10 @@ public interface Permission extends CustomAuditable<Integer> {
   String getModule();
 
   Permission setModule(String module);
+
+  List<RolePermission> getRolePermissions();
+
+  Permission setRolePermissions(List<RolePermission> rolePermissions);
 
   String getName();
 

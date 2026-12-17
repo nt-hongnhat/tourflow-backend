@@ -3,6 +3,8 @@ package com.nthn.tourflowbackend.modules.inventory.entity;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.nthn.tourflowbackend.common.audit.BaseAuditEntity;
 import com.nthn.tourflowbackend.modules.booking.entity.BookingDetailEntity;
+import com.nthn.tourflowbackend.modules.booking.model.BookingDetail;
+import com.nthn.tourflowbackend.modules.inventory.model.TicketSurcharge;
 import com.nthn.tourflowbackend.modules.inventory.model.TourDeparture;
 import com.nthn.tourflowbackend.modules.inventory.model.TourTicket;
 import com.nthn.tourflowbackend.modules.profile.entity.AgencyEntity;
@@ -11,6 +13,7 @@ import jakarta.persistence.*;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Collectors;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
@@ -77,6 +80,42 @@ public class TourTicketEntity extends BaseAuditEntity<Integer>
   @Override
   public TourTicket setDeparture(final TourDeparture departure) {
     this.departure = (TourDepartureEntity) departure;
+    return this;
+  }
+
+  @Override
+  @SuppressWarnings("unchecked")
+  public List<BookingDetail> getBookingDetails() {
+    return (List<BookingDetail>) (List<?>) bookingDetails;
+  }
+
+  @Override
+  public TourTicket setBookingDetails(
+      final List<BookingDetail> bookingDetails) {
+    this.bookingDetails =
+        bookingDetails == null
+            ? new ArrayList<>()
+            : bookingDetails.stream()
+                .map(BookingDetailEntity.class::cast)
+                .collect(Collectors.toCollection(ArrayList::new));
+    return this;
+  }
+
+  @Override
+  @SuppressWarnings("unchecked")
+  public List<TicketSurcharge> getTicketSurcharges() {
+    return (List<TicketSurcharge>) (List<?>) ticketSurcharges;
+  }
+
+  @Override
+  public TourTicket setTicketSurcharges(
+      final List<TicketSurcharge> ticketSurcharges) {
+    this.ticketSurcharges =
+        ticketSurcharges == null
+            ? new ArrayList<>()
+            : ticketSurcharges.stream()
+                .map(TicketSurchargeEntity.class::cast)
+                .collect(Collectors.toCollection(ArrayList::new));
     return this;
   }
 }

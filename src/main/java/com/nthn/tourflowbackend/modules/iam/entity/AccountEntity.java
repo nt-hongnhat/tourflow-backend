@@ -4,10 +4,14 @@ import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.nthn.tourflowbackend.common.audit.BaseAuditEntity;
 import com.nthn.tourflowbackend.modules.content.entity.CommentEntity;
 import com.nthn.tourflowbackend.modules.content.entity.FeedbackEntity;
+import com.nthn.tourflowbackend.modules.content.model.Comment;
+import com.nthn.tourflowbackend.modules.content.model.Feedback;
 import com.nthn.tourflowbackend.modules.iam.model.Account;
+import com.nthn.tourflowbackend.modules.iam.model.AccountRole;
 import jakarta.persistence.*;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Collectors;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
@@ -57,4 +61,55 @@ public class AccountEntity extends BaseAuditEntity<Integer> implements Account {
   private String passwordHash;
 
   private String username;
+
+  @Override
+  @SuppressWarnings("unchecked")
+  public List<AccountRole> getAccountRoles() {
+    return (List<AccountRole>) (List<?>) accountRoles;
+  }
+
+  @Override
+  public Account setAccountRoles(final List<AccountRole> accountRoles) {
+    this.accountRoles =
+        accountRoles == null
+            ? new ArrayList<>()
+            : accountRoles.stream()
+                .map(AccountRoleEntity.class::cast)
+                .collect(Collectors.toCollection(ArrayList::new));
+    return this;
+  }
+
+  @Override
+  @SuppressWarnings("unchecked")
+  public List<Comment> getComments() {
+    return (List<Comment>) (List<?>) comments;
+  }
+
+  @Override
+  public Account setComments(final List<Comment> comments) {
+    this.comments =
+        comments == null
+            ? new ArrayList<>()
+            : comments.stream()
+                .map(CommentEntity.class::cast)
+                .collect(Collectors.toCollection(ArrayList::new));
+    return this;
+  }
+
+  @Override
+  @SuppressWarnings("unchecked")
+  public List<Feedback> getFeedbacks() {
+    return (List<Feedback>) (List<?>) feedbacks;
+  }
+
+  @Override
+  public Account setFeedbacks(final List<Feedback> feedbacks) {
+    this.feedbacks =
+        feedbacks == null
+            ? new ArrayList<>()
+            : feedbacks.stream()
+                .map(FeedbackEntity.class::cast)
+                .collect(Collectors.toCollection(ArrayList::new));
+    return this;
+  }
 }

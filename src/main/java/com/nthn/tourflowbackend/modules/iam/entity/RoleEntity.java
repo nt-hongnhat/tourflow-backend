@@ -2,10 +2,13 @@ package com.nthn.tourflowbackend.modules.iam.entity;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.nthn.tourflowbackend.common.audit.BaseAuditEntity;
+import com.nthn.tourflowbackend.modules.iam.model.AccountRole;
 import com.nthn.tourflowbackend.modules.iam.model.Role;
+import com.nthn.tourflowbackend.modules.iam.model.RolePermission;
 import jakarta.persistence.*;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Collectors;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
@@ -50,4 +53,38 @@ public class RoleEntity extends BaseAuditEntity<Integer> implements Role {
   @ToString.Exclude
   @Builder.Default
   private List<RolePermissionEntity> rolePermissions = new ArrayList<>();
+
+  @Override
+  @SuppressWarnings("unchecked")
+  public List<AccountRole> getAccountRoles() {
+    return (List<AccountRole>) (List<?>) accountRoles;
+  }
+
+  @Override
+  public Role setAccountRoles(final List<AccountRole> accountRoles) {
+    this.accountRoles =
+        accountRoles == null
+            ? new ArrayList<>()
+            : accountRoles.stream()
+                .map(AccountRoleEntity.class::cast)
+                .collect(Collectors.toCollection(ArrayList::new));
+    return this;
+  }
+
+  @Override
+  @SuppressWarnings("unchecked")
+  public List<RolePermission> getRolePermissions() {
+    return (List<RolePermission>) (List<?>) rolePermissions;
+  }
+
+  @Override
+  public Role setRolePermissions(final List<RolePermission> rolePermissions) {
+    this.rolePermissions =
+        rolePermissions == null
+            ? new ArrayList<>()
+            : rolePermissions.stream()
+                .map(RolePermissionEntity.class::cast)
+                .collect(Collectors.toCollection(ArrayList::new));
+    return this;
+  }
 }

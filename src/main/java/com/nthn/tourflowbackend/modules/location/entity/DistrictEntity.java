@@ -3,10 +3,12 @@ package com.nthn.tourflowbackend.modules.location.entity;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.nthn.tourflowbackend.common.audit.BaseAuditEntity;
 import com.nthn.tourflowbackend.modules.location.model.District;
+import com.nthn.tourflowbackend.modules.location.model.Place;
 import com.nthn.tourflowbackend.modules.location.model.Province;
 import jakarta.persistence.*;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Collectors;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
@@ -48,6 +50,23 @@ public class DistrictEntity extends BaseAuditEntity<Integer>
   @Override
   public District setProvince(final Province province) {
     this.province = (ProvinceEntity) province;
+    return this;
+  }
+
+  @Override
+  @SuppressWarnings("unchecked")
+  public List<Place> getPlaces() {
+    return (List<Place>) (List<?>) places;
+  }
+
+  @Override
+  public District setPlaces(final List<Place> places) {
+    this.places =
+        places == null
+            ? new ArrayList<>()
+            : places.stream()
+                .map(PlaceEntity.class::cast)
+                .collect(Collectors.toCollection(ArrayList::new));
     return this;
   }
 }
