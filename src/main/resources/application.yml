@@ -1,1 +1,18 @@
-spring.application.name=tourflow-backend
+spring:
+  application:
+    name: tourflow-backend
+  datasource:
+    url: ${SPRING_DATASOURCE_URL}
+    username: ${SPRING_DATASOURCE_USERNAME}
+    password: ${SPRING_DATASOURCE_PASSWORD}
+  jpa:
+    hibernate:
+      ddl-auto: validate
+  liquibase:
+    enabled: true
+    change-log: ${SPRING_LIQUIBASE_CHANGELOG}
+    database-change-log-table: ${SPRING_LIQUIBASE_DATABASE_CHANGE_LOG_TABLE}
+    test-rollback-on-update: true
+    url: ${SPRING_DATASOURCE_URL}
+    user: ${SPRING_DATASOURCE_USERNAME}
+    password: ${SPRING_DATASOURCE_PASSWORD}
