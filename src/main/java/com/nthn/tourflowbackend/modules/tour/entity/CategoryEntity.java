@@ -1,0 +1,37 @@
+package com.nthn.tourflowbackend.modules.tour.entity;
+
+import com.nthn.tourflowbackend.common.audit.BaseAuditEntity;
+import com.nthn.tourflowbackend.modules.tour.model.Category;
+import jakarta.persistence.*;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+import lombok.experimental.Accessors;
+import lombok.experimental.SuperBuilder;
+
+@Entity
+@Table(name = "category")
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
+@SuperBuilder
+@Accessors(chain = true)
+public class CategoryEntity extends BaseAuditEntity<Integer>
+    implements Category {
+
+  @Column(name = "description", columnDefinition = "TEXT")
+  private String description;
+
+  @Id
+  @GeneratedValue(strategy = GenerationType.IDENTITY)
+  @Column(name = "id", nullable = false)
+  private Integer id;
+
+  @Column(name = "name", length = 100, nullable = false)
+  private String name;
+
+  @Column(name = "slug", length = 120, nullable = false)
+  private String slug;
+}
