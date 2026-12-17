@@ -33,6 +33,7 @@ import org.springframework.data.annotation.LastModifiedDate;
 @ToString
 @NoArgsConstructor
 @SuperBuilder
+@SQLRestriction("deleted_at IS NULL")
 public abstract class BaseAuditEntity<I> implements CustomAuditable<I> {
   /** The user who created this entity. */
   @CreatedBy
@@ -57,7 +58,6 @@ public abstract class BaseAuditEntity<I> implements CustomAuditable<I> {
   /** The date and time when this entity was deleted. */
   @DeletedDate
   @Column(name = "deleted_at")
-  @SQLRestriction("deleted_at IS NULL")
   private LocalDateTime deletedDate;
 
   /** A transient field indicating whether this entity is marked as deleted. */
