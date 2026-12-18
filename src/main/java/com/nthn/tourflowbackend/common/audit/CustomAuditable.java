@@ -59,6 +59,13 @@ public interface CustomAuditable<I>
   boolean isDeleted();
 
   /**
+   * Marks the entity as deleted or not deleted.
+   *
+   * @param deleted whether the entity is marked as deleted
+   */
+  void setDeleted(boolean deleted);
+
+  /**
    * Sets the ID of the entity.
    *
    * @param id the ID to set

@@ -9,7 +9,6 @@ import java.lang.reflect.Field;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import java.text.MessageFormat;
-import java.time.Instant;
 import java.time.LocalDateTime;
 import java.util.Arrays;
 import java.util.Locale;
@@ -26,8 +25,10 @@ import org.springframework.stereotype.Component;
  * Provides custom auditing behavior for entities alongside Spring Data JPA's
  * {@link AuditingEntityListener}.
  *
- * <p>This listener automatically sets the deletion date, and the user who
- * deleted the entity when an entity marked as deleted is updated.
+ * <p>This listener assigns deletion metadata and audit fields when an entity is
+ * updated. Marking an entity deleted through {@link
+ * BaseAuditEntity#setDeleted(boolean)} dirties its persisted audit state and
+ * triggers the update callback.
  *
  * <p>It uses reflection to inspect the fields of the entity for the presence of
  * {@link DeletedDate} and {@link DeletedBy} annotations and populates them
@@ -144,9 +145,11 @@ public class CustomAuditingEntityListener {
               baseEntity.getClass().getSimpleName(),
               baseEntity.getId());
         }
-      } else if (declaredField.isAnnotationPresent(DeletedDate.class)) {
-        setFieldValue(declaredField, baseEntity, Instant.now());
+      } else if (declaredField.isAnnotationPresent(DeletedDate.class)
+          && baseEntity.getDeletedDate().isEmpty()) {
+        setFieldValue(declaredField, baseEntity, LocalDateTime.now());
       }
+
     } catch (final RuntimeException exception) {
       throw new EntityAccessException(
           AuditMessageCode.ANNOTATED_FIELD_SET_FAILED,
@@ -169,7 +172,7 @@ public class CustomAuditingEntityListener {
    */
   private void updateAuditFields(
       @NonNull final BaseAuditEntity<?> baseEntity, final boolean isCreate) {
-    if (baseEntity.isDeleted() && baseEntity.getDeletedDate().isEmpty()) {
+    if (baseEntity.isDeleted()) {
       Class<?> current = baseEntity.getClass();
       while (null != current && Object.class != current) {
         Arrays.stream(current.getDeclaredFields())

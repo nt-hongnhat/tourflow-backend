@@ -212,6 +212,23 @@ public abstract class BaseAuditEntity<I> implements CustomAuditable<I> {
   }
 
   /**
+   * Marks this entity as deleted and dirties its persisted audit state.
+   *
+   * <p>The transient deletion flag alone does not trigger a Hibernate update.
+   * Updating {@code lastModifiedDate} makes a managed entity dirty so the
+   * auditing callback can persist the deletion metadata.
+   *
+   * @param deleted whether this entity is marked as deleted
+   */
+  @Override
+  public void setDeleted(final boolean deleted) {
+    this.isDeleted = deleted;
+    if (deleted) {
+      lastModifiedDate = LocalDateTime.now();
+    }
+  }
+
+  /**
    * Checks if this entity is new (i.e., has not yet been persisted).
    *
    * @return {@code true} if the entity's ID is null, {@code false} otherwise.
