@@ -1,8 +1,8 @@
 package com.nthn.tourflowbackend.modules.iam.mapper;
 
-import com.nthn.tourflowbackend.modules.iam.dto.AccountCreateRequest;
 import com.nthn.tourflowbackend.modules.iam.dto.AccountResponse;
 import com.nthn.tourflowbackend.modules.iam.dto.AccountUpdateRequest;
+import com.nthn.tourflowbackend.modules.iam.dto.RegisterRequest;
 import com.nthn.tourflowbackend.modules.iam.entity.AccountEntity;
 import com.nthn.tourflowbackend.modules.iam.model.Account;
 import java.util.List;
@@ -19,7 +19,7 @@ public interface AccountMapper {
 
   @Mapping(target = "id", ignore = true)
   @Mapping(target = "passwordHash", ignore = true)
-  AccountEntity toEntity(AccountCreateRequest request);
+  AccountEntity toEntity(RegisterRequest request);
 
   @Mapping(
       target = "createdAt",
