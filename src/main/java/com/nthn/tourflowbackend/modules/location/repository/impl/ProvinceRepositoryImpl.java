@@ -7,6 +7,8 @@ import com.nthn.tourflowbackend.modules.location.repository.jpa.ProvinceJpaRepos
 import java.util.List;
 import java.util.Optional;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Repository;
 
 @Repository
@@ -28,6 +30,22 @@ public class ProvinceRepositoryImpl implements ProvinceRepository {
   @Override
   public Optional<Province> findById(final Integer id) {
     return jpaRepository.findById(id).map(p -> p);
+  }
+
+  @Override
+  public boolean existsByNameIgnoreCase(final String name) {
+    return jpaRepository.existsByNameIgnoreCase(name);
+  }
+
+  @Override
+  public boolean existsByNameIgnoreCaseAndIdNot(
+      final String name, final Integer id) {
+    return jpaRepository.existsByNameIgnoreCaseAndIdNot(name, id);
+  }
+
+  @Override
+  public Page<Province> search(final String name, final Pageable pageable) {
+    return jpaRepository.search(name, pageable).map(p -> (Province) p);
   }
 
   @Override

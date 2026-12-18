@@ -8,6 +8,8 @@ import com.nthn.tourflowbackend.modules.location.repository.jpa.DistrictJpaRepos
 import java.util.List;
 import java.util.Optional;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Repository;
 
 @Repository
@@ -19,6 +21,24 @@ public class DistrictRepositoryImpl implements DistrictRepository {
   @Override
   public void deleteById(final Integer id) {
     jpaRepository.deleteById(id);
+  }
+
+  @Override
+  public boolean existsByProvinceId(final Integer provinceId) {
+    return jpaRepository.existsByProvince_Id(provinceId);
+  }
+
+  @Override
+  public boolean existsByProvinceIdAndNameIgnoreCase(
+      final Integer provinceId, final String name) {
+    return jpaRepository.existsByProvince_IdAndNameIgnoreCase(provinceId, name);
+  }
+
+  @Override
+  public boolean existsByProvinceIdAndNameIgnoreCaseAndIdNot(
+      final Integer provinceId, final String name, final Integer id) {
+    return jpaRepository.existsByProvince_IdAndNameIgnoreCaseAndIdNot(
+        provinceId, name, id);
   }
 
   @Override
@@ -41,6 +61,14 @@ public class DistrictRepositoryImpl implements DistrictRepository {
   @Override
   public District save(final District district) {
     return jpaRepository.save(toEntity(district));
+  }
+
+  @Override
+  public Page<District> search(
+      final Integer provinceId, final String name, final Pageable pageable) {
+    return jpaRepository
+        .search(provinceId, name, pageable)
+        .map(District.class::cast);
   }
 
   private static DistrictEntity toEntity(final District district) {

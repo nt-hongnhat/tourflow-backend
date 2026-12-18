@@ -8,6 +8,8 @@ import com.nthn.tourflowbackend.modules.location.repository.jpa.PlaceJpaReposito
 import java.util.List;
 import java.util.Optional;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Repository;
 
 @Repository
@@ -39,8 +41,25 @@ public class PlaceRepositoryImpl implements PlaceRepository {
   }
 
   @Override
+  public boolean existsByActiveTourReference(final Integer placeId) {
+    return jpaRepository.existsByActiveTourReference(placeId)
+        || jpaRepository.existsByActiveTourDestination(placeId);
+  }
+
+  @Override
+  public boolean existsByDistrictId(final Integer districtId) {
+    return jpaRepository.existsByDistrict_Id(districtId);
+  }
+
+  @Override
   public Place save(final Place place) {
     return jpaRepository.save(toEntity(place));
+  }
+
+  @Override
+  public Page<Place> search(
+      final Integer districtId, final String name, final Pageable pageable) {
+    return jpaRepository.search(districtId, name, pageable).map(p -> (Place) p);
   }
 
   private static PlaceEntity toEntity(final Place place) {
