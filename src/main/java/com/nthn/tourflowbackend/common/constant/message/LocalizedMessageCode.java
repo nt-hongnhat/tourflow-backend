@@ -1,54 +1,51 @@
 package com.nthn.tourflowbackend.common.constant.message;
 
+import org.springframework.http.HttpStatus;
+
 /**
- * Represents a sealed interface for defining i18n message-code constants within specific domains.
+ * Defines a common contract for application message-code constants that can be
+ * resolved through localization resources and associated with an HTTP status.
  *
- * <p>This interface serves as the base contract for all message code enumerations used throughout
- * the application. It enforces a consistent structure for defining and retrieving message codes in
- * conjunction with domain-specific enums.
+ * <p>Implementations represent named message keys, typically declared as enum
+ * constants, whose code values correspond to entries in message bundles used by
+ * the application. The associated {@link HttpStatus} indicates the HTTP
+ * response status that should be used when the message code is returned as part
+ * of an application response or exception handling flow.
  *
- * <p>Key features of this interface:
- *
- * <ul>
- *   <li>Provides a method for retrieving the actual message code string associated with a constant.
- *   <li>Extends the base behavior of enumerations by allowing additional domain-specific
- *       implementations.
- * </ul>
- *
- * Subtypes:
- *
- * <ul>
- *   <li>{@code AnalyticsMessageCode}: Contains message codes specific to the analytics domain.
- *   <li>{@code AuditMessageCode}: Contains message codes specific to the audit domain.
- *   <li>{@code CustomerMessageCode}: Contains message codes specific to the customer domain.
- *   <li>{@code EmployeeMessageCode}: Contains message codes specific to the employee domain.
- *   <li>{@code InventoryMessageCode}: Contains message codes specific to the inventory domain.
- *   <li>{@code NotificationMessageCode}: Contains message codes specific to the notification
- *       domain.
- *   <li>{@code OrderItemMessageCode}: Contains message codes specific to the order item domain.
- *   <li>{@code OrderMessageCode}: Contains message codes specific to the order domain.
- *   <li>{@code ProductMessageCode}: Contains message codes specific to the product domain.
- *   <li>{@code UserMessageCode}: Contains message codes specific to the user domain.
- *   <li>{@code VoucherMessageCode}: Contains message codes specific to the voucher domain.
- * </ul>
- *
- * Implementations of this interface are expected to be enums designed to encapsulate message codes
- * that map to i18n message keys in resource bundles.
+ * <p>This sealed interface restricts implementations to the permitted
+ * message-code groups, allowing the application to maintain a controlled set of
+ * localized message domains.
  */
-sealed public interface LocalizedMessageCode
-        permits AuditMessageCode {
+public sealed interface LocalizedMessageCode
+    permits AuditMessageCode,
+        BookingMessageCode,
+        CommonMessageCode,
+        ContentMessageCode,
+        IamMessageCode,
+        InventoryMessageCode,
+        LocationMessageCode,
+        ProfileMessageCode,
+        TourMessageCode {
 
-    /**
-     * Retrieves the message code string associated with this constant.
-     *
-     * @return the message code string encapsulated by the constant.
-     */
-    String getCode();
+  /**
+   * Retrieves the message code string associated with this constant.
+   *
+   * @return the message code string encapsulated by the constant.
+   */
+  String getCode();
 
-    /**
-     * Retrieves the name of the constant as defined in the corresponding enumeration.
-     *
-     * @return the name of the constant as a string.
-     */
-    String name();
+  /**
+   * Retrieves the HTTP status associated with this message code.
+   *
+   * @return the HTTP status code.
+   */
+  HttpStatus getHttpStatus();
+
+  /**
+   * Retrieves the name of the constant as defined in the corresponding
+   * enumeration.
+   *
+   * @return the name of the constant as a string.
+   */
+  String name();
 }
