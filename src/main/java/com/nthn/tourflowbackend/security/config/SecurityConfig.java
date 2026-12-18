@@ -1,5 +1,7 @@
 package com.nthn.tourflowbackend.security.config;
 
+import com.nthn.tourflowbackend.security.handler.JsonAccessDeniedHandler;
+import com.nthn.tourflowbackend.security.handler.JsonAuthenticationEntryPoint;
 import com.nthn.tourflowbackend.security.jwt.JwtAuthenticationFilter;
 import com.nthn.tourflowbackend.security.jwt.JwtProperties;
 import com.nthn.tourflowbackend.security.service.impl.CustomUserDetailsService;
@@ -26,6 +28,9 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 @EnableConfigurationProperties(JwtProperties.class)
 @RequiredArgsConstructor
 public class SecurityConfig {
+
+  private final JsonAccessDeniedHandler accessDeniedHandler;
+  private final JsonAuthenticationEntryPoint authenticationEntryPoint;
   private final JwtAuthenticationFilter jwtAuthenticationFilter;
   private final CustomUserDetailsService userDetailsService;
 
@@ -57,6 +62,9 @@ public class SecurityConfig {
         .csrf(AbstractHttpConfigurer::disable)
         .sessionManagement(session ->
             session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+        .exceptionHandling(ex ->
+            ex.authenticationEntryPoint(authenticationEntryPoint)
+                .accessDeniedHandler(accessDeniedHandler))
         .authenticationProvider(authenticationProvider)
         .authorizeHttpRequests(auth ->
             auth.requestMatchers("/api/auth/**")
