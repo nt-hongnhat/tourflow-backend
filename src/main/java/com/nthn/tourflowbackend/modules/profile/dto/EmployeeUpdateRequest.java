@@ -7,7 +7,7 @@ import jakarta.validation.constraints.Size;
 import java.time.LocalDate;
 
 public record EmployeeUpdateRequest(
-    @Positive Integer accountId,
+    @NotNull @Positive Integer accountId,
     @NotBlank @Size(max = 100) String fullName,
     @Size(max = 10) String gender,
     @Size(max = 20) String idCard,

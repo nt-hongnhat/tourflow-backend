@@ -6,7 +6,7 @@ import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.Size;
 
 public record CustomerUpdateRequest(
-    @Positive Integer accountId,
+    @NotNull @Positive Integer accountId,
     @NotBlank @Size(max = 100) String fullName,
     @Size(max = 10) String gender,
     @Size(max = 20) String idCard,
