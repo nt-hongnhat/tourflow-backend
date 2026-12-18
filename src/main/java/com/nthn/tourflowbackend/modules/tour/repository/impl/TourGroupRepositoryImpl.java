@@ -8,6 +8,8 @@ import com.nthn.tourflowbackend.modules.tour.repository.jpa.TourGroupJpaReposito
 import java.util.List;
 import java.util.Optional;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Repository;
 
 @Repository
@@ -24,6 +26,11 @@ public class TourGroupRepositoryImpl implements TourGroupRepository {
   @Override
   public boolean existsBySlug(final String slug) {
     return jpaRepository.existsBySlug(slug);
+  }
+
+  @Override
+  public boolean existsBySlugAndIdNot(final String slug, final Integer id) {
+    return jpaRepository.existsBySlugAndIdNot(slug, id);
   }
 
   @Override
@@ -51,6 +58,17 @@ public class TourGroupRepositoryImpl implements TourGroupRepository {
   @Override
   public TourGroup save(final TourGroup tourGroup) {
     return jpaRepository.save(toEntity(tourGroup));
+  }
+
+  @Override
+  public Page<TourGroup> search(
+      final Integer categoryId,
+      final String name,
+      final String slug,
+      final Pageable pageable) {
+    return jpaRepository
+        .search(categoryId, name, slug, pageable)
+        .map(TourGroup.class::cast);
   }
 
   private static TourGroupEntity toEntity(final TourGroup group) {

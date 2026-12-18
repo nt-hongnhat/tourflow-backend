@@ -8,6 +8,8 @@ import com.nthn.tourflowbackend.modules.tour.repository.jpa.TourImageJpaReposito
 import java.util.List;
 import java.util.Optional;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Repository;
 
 @Repository
@@ -19,6 +21,19 @@ public class TourImageRepositoryImpl implements TourImageRepository {
   @Override
   public void deleteById(final Integer id) {
     jpaRepository.deleteById(id);
+  }
+
+  @Override
+  public boolean existsByTourIdAndSortOrder(
+      final Integer tourId, final Integer sortOrder) {
+    return jpaRepository.existsByTour_IdAndSortOrder(tourId, sortOrder);
+  }
+
+  @Override
+  public boolean existsByTourIdAndSortOrderAndIdNot(
+      final Integer tourId, final Integer sortOrder, final Integer id) {
+    return jpaRepository.existsByTour_IdAndSortOrderAndIdNot(
+        tourId, sortOrder, id);
   }
 
   @Override
@@ -36,6 +51,11 @@ public class TourImageRepositoryImpl implements TourImageRepository {
   @Override
   public TourImage save(final TourImage tourImage) {
     return jpaRepository.save(toEntity(tourImage));
+  }
+
+  @Override
+  public Page<TourImage> search(final Integer tourId, final Pageable pageable) {
+    return jpaRepository.search(tourId, pageable).map(TourImage.class::cast);
   }
 
   private static TourImageEntity toEntity(final TourImage img) {

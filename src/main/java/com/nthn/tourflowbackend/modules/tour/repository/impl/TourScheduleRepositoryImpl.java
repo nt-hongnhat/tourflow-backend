@@ -8,6 +8,8 @@ import com.nthn.tourflowbackend.modules.tour.repository.jpa.TourScheduleJpaRepos
 import java.util.List;
 import java.util.Optional;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Repository;
 
 @Repository
@@ -19,6 +21,19 @@ public class TourScheduleRepositoryImpl implements TourScheduleRepository {
   @Override
   public void deleteById(final Integer id) {
     jpaRepository.deleteById(id);
+  }
+
+  @Override
+  public boolean existsByTourIdAndDayNumber(
+      final Integer tourId, final Integer dayNumber) {
+    return jpaRepository.existsByTour_IdAndDayNumber(tourId, dayNumber);
+  }
+
+  @Override
+  public boolean existsByTourIdAndDayNumberAndIdNot(
+      final Integer tourId, final Integer dayNumber, final Integer id) {
+    return jpaRepository.existsByTour_IdAndDayNumberAndIdNot(
+        tourId, dayNumber, id);
   }
 
   @Override
@@ -37,6 +52,14 @@ public class TourScheduleRepositoryImpl implements TourScheduleRepository {
   @Override
   public TourSchedule save(final TourSchedule schedule) {
     return jpaRepository.save(toEntity(schedule));
+  }
+
+  @Override
+  public Page<TourSchedule> search(
+      final Integer tourId, final Integer dayNumber, final Pageable pageable) {
+    return jpaRepository
+        .search(tourId, dayNumber, pageable)
+        .map(TourSchedule.class::cast);
   }
 
   private static TourScheduleEntity toEntity(final TourSchedule schedule) {

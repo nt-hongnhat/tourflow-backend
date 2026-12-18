@@ -10,6 +10,8 @@ import com.nthn.tourflowbackend.modules.tour.repository.jpa.TourDestinationJpaRe
 import java.util.List;
 import java.util.Optional;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Repository;
 
 @Repository
@@ -22,6 +24,26 @@ public class TourDestinationRepositoryImpl
   @Override
   public void deleteById(final TourDestinationId id) {
     jpaRepository.deleteById(id);
+  }
+
+  @Override
+  public boolean existsByIdIncludingDeleted(final TourDestinationId id) {
+    return jpaRepository.existsByIdIncludingDeleted(id.tourId(), id.placeId());
+  }
+
+  @Override
+  public boolean existsByTourIdAndVisitOrder(
+      final Integer tourId, final Integer visitOrder) {
+    return jpaRepository.existsByTour_IdAndVisitOrder(tourId, visitOrder);
+  }
+
+  @Override
+  public boolean existsByTourIdAndVisitOrderAndIdNot(
+      final Integer tourId,
+      final Integer visitOrder,
+      final TourDestinationId id) {
+    return jpaRepository.existsByTour_IdAndVisitOrderAndIdNot(
+        tourId, visitOrder, id);
   }
 
   @Override
@@ -47,6 +69,14 @@ public class TourDestinationRepositoryImpl
   @Override
   public TourDestination save(final TourDestination tourDestination) {
     return jpaRepository.save(toEntity(tourDestination));
+  }
+
+  @Override
+  public Page<TourDestination> search(
+      final Integer tourId, final Integer placeId, final Pageable pageable) {
+    return jpaRepository
+        .search(tourId, placeId, pageable)
+        .map(TourDestination.class::cast);
   }
 
   private static TourDestinationEntity toEntity(final TourDestination td) {

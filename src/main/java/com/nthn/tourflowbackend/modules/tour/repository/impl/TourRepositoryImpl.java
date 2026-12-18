@@ -9,6 +9,8 @@ import com.nthn.tourflowbackend.modules.tour.repository.jpa.TourJpaRepository;
 import java.util.List;
 import java.util.Optional;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Repository;
 
 @Repository
@@ -49,6 +51,25 @@ public class TourRepositoryImpl implements TourRepository {
   @Override
   public Tour save(final Tour tour) {
     return jpaRepository.save(toEntity(tour));
+  }
+
+  @Override
+  public Page<Tour> search(
+      final Integer tourGroupId,
+      final Integer departurePlaceId,
+      final Integer destinationPlaceId,
+      final String name,
+      final Boolean active,
+      final Pageable pageable) {
+    return jpaRepository
+        .search(
+            tourGroupId,
+            departurePlaceId,
+            destinationPlaceId,
+            name,
+            active,
+            pageable)
+        .map(Tour.class::cast);
   }
 
   private static TourEntity toEntity(final Tour tour) {

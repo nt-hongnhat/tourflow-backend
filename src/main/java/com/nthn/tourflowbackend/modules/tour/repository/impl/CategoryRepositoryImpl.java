@@ -7,6 +7,8 @@ import com.nthn.tourflowbackend.modules.tour.repository.jpa.CategoryJpaRepositor
 import java.util.List;
 import java.util.Optional;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Repository;
 
 @Repository
@@ -23,6 +25,11 @@ public class CategoryRepositoryImpl implements CategoryRepository {
   @Override
   public boolean existsBySlug(final String slug) {
     return jpaRepository.existsBySlug(slug);
+  }
+
+  @Override
+  public boolean existsBySlugAndIdNot(final String slug, final Integer id) {
+    return jpaRepository.existsBySlugAndIdNot(slug, id);
   }
 
   @Override
@@ -43,6 +50,12 @@ public class CategoryRepositoryImpl implements CategoryRepository {
   @Override
   public Category save(final Category category) {
     return jpaRepository.save(toEntity(category));
+  }
+
+  @Override
+  public Page<Category> search(
+      final String name, final String slug, final Pageable pageable) {
+    return jpaRepository.search(name, slug, pageable).map(Category.class::cast);
   }
 
   private static CategoryEntity toEntity(final Category category) {
