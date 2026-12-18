@@ -8,6 +8,8 @@ import com.nthn.tourflowbackend.modules.profile.repository.jpa.EmployeeJpaReposi
 import java.util.List;
 import java.util.Optional;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Repository;
 
 @Repository
@@ -39,6 +41,45 @@ public class EmployeeRepositoryImpl implements EmployeeRepository {
   @Override
   public Optional<Employee> findByPhone(final String phone) {
     return jpaRepository.findByPhone(phone).map(e -> e);
+  }
+
+  @Override
+  public boolean existsByAccountIdOnAnotherRowIncludingDeleted(
+      final Integer accountId, final Integer currentProfileId) {
+    return jpaRepository.existsByAccountIdOnAnotherRowIncludingDeleted(
+        accountId, currentProfileId);
+  }
+
+  @Override
+  public boolean existsByIdCard(final String idCard) {
+    return jpaRepository.existsByIdCard(idCard);
+  }
+
+  @Override
+  public boolean existsByIdCardAndIdNot(final String idCard, final Integer id) {
+    return jpaRepository.existsByIdCardAndIdNot(idCard, id);
+  }
+
+  @Override
+  public boolean existsByPhone(final String phone) {
+    return jpaRepository.existsByPhone(phone);
+  }
+
+  @Override
+  public boolean existsByPhoneAndIdNot(final String phone, final Integer id) {
+    return jpaRepository.existsByPhoneAndIdNot(phone, id);
+  }
+
+  @Override
+  public Page<Employee> search(
+      final String name,
+      final String phone,
+      final Integer accountId,
+      final Boolean active,
+      final Pageable pageable) {
+    return jpaRepository
+        .search(name, phone, accountId, active, pageable)
+        .map(e -> (Employee) e);
   }
 
   @Override
