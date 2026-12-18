@@ -15,27 +15,27 @@ public class ApplicationException extends RuntimeException {
 
   private final Object[] args;
 
-  private final LocalizedMessageCode messageKey;
+  private final LocalizedMessageCode messageCode;
 
   /**
    * Constructs a new {@code ApplicationException} with the specified code and
    * arguments.
    *
-   * @param messageKey the error code associated with the exception
+   * @param messageCode the error code associated with the exception
    * @param args optional arguments providing additional context for the
    *     exception
    */
   ApplicationException(
-      final LocalizedMessageCode messageKey, final Object @NonNull ... args) {
+      final LocalizedMessageCode messageCode, final Object @NonNull ... args) {
     this.args = args.clone();
-    this.messageKey = messageKey;
+    this.messageCode = messageCode;
   }
 
   /**
    * Constructs a new {@code ApplicationException} with the specified code,
    * cause, and arguments.
    *
-   * @param messageKey the error code associated with the exception
+   * @param messageCode the error code associated with the exception
    * @param cause the cause (which is saved for later retrieval by the {@link
    *     #getCause()} method). (A {@code null} value is permitted, and indicates
    *     that the cause is nonexistent or unknown.)
@@ -43,12 +43,12 @@ public class ApplicationException extends RuntimeException {
    *     exception
    */
   ApplicationException(
-      final LocalizedMessageCode messageKey,
+      final LocalizedMessageCode messageCode,
       final Throwable cause,
       final Object... args) {
     super(cause);
     this.args = args.clone();
-    this.messageKey = messageKey;
+    this.messageCode = messageCode;
   }
 
   /**
@@ -61,6 +61,6 @@ public class ApplicationException extends RuntimeException {
    */
   public String getMessage(@NonNull final MessageSource messageSource) {
     return messageSource.getMessage(
-        messageKey.getCode(), args, LocaleContextHolder.getLocale());
+        messageCode.getCode(), args, LocaleContextHolder.getLocale());
   }
 }
