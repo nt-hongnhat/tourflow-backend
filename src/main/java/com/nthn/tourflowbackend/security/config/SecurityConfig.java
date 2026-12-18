@@ -73,7 +73,13 @@ public class SecurityConfig {
                     HttpMethod.GET,
                     "/api/tours/**",
                     "/api/locations/**",
-                    "/api/news/**")
+                    "/api/news/**",
+                    "/api/v1/categories/**",
+                    "/api/v1/tour-groups/**",
+                    "/api/v1/tours/**",
+                    "/api/v1/tour-destinations/**",
+                    "/api/v1/tour-images/**",
+                    "/api/v1/tour-schedules/**")
                 .permitAll()
                 .requestMatchers(
                     "/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html")
