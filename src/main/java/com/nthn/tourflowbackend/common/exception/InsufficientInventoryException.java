@@ -24,9 +24,43 @@ import org.springframework.http.HttpStatus;
 public class InsufficientInventoryException extends BusinessException {
 
   /**
-   * @param messageCode inventory shortage message code
-   * @param args optional message arguments (e.g. requested vs. available
-   *     quantity)
+   * Creates an insufficient-inventory exception with an explicit HTTP status.
+   *
+   * @param messageCode localized inventory shortage message code; must not be
+   *     {@code null}
+   * @param httpStatus HTTP status to return to the client
+   * @param args optional arguments interpolated into the localized message
+   */
+  public InsufficientInventoryException(
+      final @NonNull LocalizedMessageCode messageCode,
+      final HttpStatus httpStatus,
+      final Object... args) {
+    super(messageCode, httpStatus, args);
+  }
+
+  /**
+   * Creates an insufficient-inventory exception with an underlying cause and an
+   * explicit HTTP status.
+   *
+   * @param messageCode localized inventory shortage message code; must not be
+   *     {@code null}
+   * @param cause the underlying cause of the exception
+   * @param args optional arguments interpolated into the localized message
+   */
+  public InsufficientInventoryException(
+      final LocalizedMessageCode messageCode,
+      final Throwable cause,
+      final Object... args) {
+    super(messageCode, cause, args);
+  }
+
+  /**
+   * Creates an insufficient-inventory exception using {@link
+   * HttpStatus#CONFLICT} as the HTTP status returned to the client.
+   *
+   * @param messageCode localized inventory shortage message code; must not be
+   *     {@code null}
+   * @param args optional arguments interpolated into the localized message
    */
   public InsufficientInventoryException(
       final @NonNull LocalizedMessageCode messageCode, final Object... args) {

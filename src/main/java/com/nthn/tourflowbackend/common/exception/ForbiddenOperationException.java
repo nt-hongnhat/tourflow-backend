@@ -32,4 +32,36 @@ public class ForbiddenOperationException extends BusinessException {
       final @NonNull LocalizedMessageCode messageCode, final Object... args) {
     super(messageCode, HttpStatus.FORBIDDEN, args);
   }
+
+  /**
+   * Creates a forbidden-operation exception with the specified localized
+   * message code and explicit HTTP status.
+   *
+   * @param messageCode localized message code describing the forbidden
+   *     operation; must not be {@code null}
+   * @param httpStatus HTTP status to return to the client
+   * @param args optional arguments interpolated into the localized message
+   */
+  public ForbiddenOperationException(
+      final @NonNull LocalizedMessageCode messageCode,
+      final HttpStatus httpStatus,
+      final Object... args) {
+    super(messageCode, httpStatus, args);
+  }
+
+  /**
+   * Creates a forbidden-operation exception with the specified localized
+   * message code, underlying cause, and explicit HTTP status.
+   *
+   * @param messageCode localized message code describing the forbidden
+   *     operation; must not be {@code null}
+   * @param cause the underlying cause of the exception
+   * @param args optional arguments interpolated into the localized message
+   */
+  public ForbiddenOperationException(
+      final LocalizedMessageCode messageCode,
+      final Throwable cause,
+      final Object... args) {
+    super(messageCode, cause, args);
+  }
 }

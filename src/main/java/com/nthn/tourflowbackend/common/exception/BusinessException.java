@@ -36,7 +36,7 @@ public class BusinessException extends ApplicationException {
    * @param httpStatus HTTP status to return to the client
    * @param args optional arguments interpolated into the localized message
    */
-  public BusinessException(
+  BusinessException(
       final @NonNull LocalizedMessageCode messageCode,
       final HttpStatus httpStatus,
       final Object... args) {
@@ -54,5 +54,20 @@ public class BusinessException extends ApplicationException {
   public BusinessException(
       final @NonNull LocalizedMessageCode messageCode, final Object... args) {
     this(messageCode, messageCode.getHttpStatus(), args);
+  }
+
+  /**
+   * Creates a business exception with an explicit HTTP status.
+   *
+   * @param messageCode i18n message key metadata (must not be {@code null})
+   * @param cause the underlying cause of the exception
+   * @param args optional arguments interpolated into the localized message
+   */
+  BusinessException(
+      final LocalizedMessageCode messageCode,
+      final Throwable cause,
+      final Object... args) {
+    super(messageCode, cause, args);
+    httpStatus = messageCode.getHttpStatus();
   }
 }

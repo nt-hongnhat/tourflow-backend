@@ -23,8 +23,43 @@ import org.springframework.http.HttpStatus;
 public class UnauthorizedException extends BusinessException {
 
   /**
-   * @param messageCode unauthorized message code
-   * @param args optional message arguments
+   * Creates an unauthorized exception with an explicit HTTP status and
+   * localized message arguments.
+   *
+   * @param messageCode localized message code used for error resolution; must
+   *     not be {@code null}
+   * @param httpStatus HTTP status to return to the client
+   * @param args optional arguments interpolated into the localized message
+   */
+  public UnauthorizedException(
+      final @NonNull LocalizedMessageCode messageCode,
+      final HttpStatus httpStatus,
+      final Object... args) {
+    super(messageCode, httpStatus, args);
+  }
+
+  /**
+   * Creates an unauthorized exception with an underlying cause and localized
+   * message arguments.
+   *
+   * @param messageCode localized message code used for error resolution; must
+   *     not be {@code null}
+   * @param cause underlying cause of the exception; may be {@code null}
+   * @param args optional arguments interpolated into the localized message
+   */
+  public UnauthorizedException(
+      final LocalizedMessageCode messageCode,
+      final Throwable cause,
+      final Object... args) {
+    super(messageCode, cause, args);
+  }
+
+  /**
+   * Creates an unauthorized exception with HTTP 401 Unauthorized status.
+   *
+   * @param messageCode localized message code used for error resolution; must
+   *     not be {@code null}
+   * @param args optional arguments interpolated into the localized message
    */
   public UnauthorizedException(
       final @NonNull LocalizedMessageCode messageCode, final Object... args) {

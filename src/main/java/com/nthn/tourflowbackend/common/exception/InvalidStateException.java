@@ -34,10 +34,25 @@ public class InvalidStateException extends BusinessException {
   }
 
   /**
-   * @param messageCode invalid-state message code
-   * @param httpStatus override HTTP status (e.g. {@link HttpStatus#BAD_REQUEST
-   *     400}) when needed
-   * @param args optional message arguments
+   * Creates an invalid-state exception with an explicit cause and HTTP status.
+   *
+   * @param messageCode invalid-state message code used for localization
+   * @param cause the underlying cause of the exception
+   * @param args optional arguments interpolated into the localized message
+   */
+  public InvalidStateException(
+      final LocalizedMessageCode messageCode,
+      final Throwable cause,
+      final Object... args) {
+    super(messageCode, cause, args);
+  }
+
+  /**
+   * Creates an invalid-state exception with an explicit HTTP status.
+   *
+   * @param messageCode invalid-state message code used for localization
+   * @param httpStatus HTTP status to return to the client
+   * @param args optional arguments interpolated into the localized message
    */
   public InvalidStateException(
       final @NonNull LocalizedMessageCode messageCode,

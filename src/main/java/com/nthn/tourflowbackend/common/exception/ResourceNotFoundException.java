@@ -24,9 +24,42 @@ import org.springframework.http.HttpStatus;
 public class ResourceNotFoundException extends BusinessException {
 
   /**
-   * @param messageCode domain not-found code (e.g. {@code
-   *     TourMessageCode.TOUR_NOT_FOUND})
-   * @param args optional message arguments (e.g. identifier)
+   * Creates a resource-not-found exception with an explicit HTTP status.
+   *
+   * @param messageCode localized not-found message code metadata; must not be
+   *     {@code null}
+   * @param httpStatus HTTP status to return to the client
+   * @param args optional arguments interpolated into the localized message
+   */
+  public ResourceNotFoundException(
+      final @NonNull LocalizedMessageCode messageCode,
+      final HttpStatus httpStatus,
+      final Object... args) {
+    super(messageCode, httpStatus, args);
+  }
+
+  /**
+   * Creates a resource-not-found exception with the HTTP status defined by the
+   * localized message code and an underlying cause.
+   *
+   * @param messageCode localized not-found message code metadata; must not be
+   *     {@code null}
+   * @param cause the underlying cause of the exception
+   * @param args optional arguments interpolated into the localized message
+   */
+  public ResourceNotFoundException(
+      final LocalizedMessageCode messageCode,
+      final Throwable cause,
+      final Object... args) {
+    super(messageCode, cause, args);
+  }
+
+  /**
+   * Creates a resource-not-found exception with HTTP 404 Not Found status.
+   *
+   * @param messageCode localized not-found message code metadata; must not be
+   *     {@code null}
+   * @param args optional arguments interpolated into the localized message
    */
   public ResourceNotFoundException(
       final @NonNull LocalizedMessageCode messageCode, final Object... args) {

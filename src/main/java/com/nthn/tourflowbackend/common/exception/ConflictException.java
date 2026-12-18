@@ -24,8 +24,11 @@ import org.springframework.http.HttpStatus;
 public class ConflictException extends BusinessException {
 
   /**
-   * @param messageCode conflict message code
-   * @param args optional message arguments
+   * Creates a conflict exception with HTTP 409 Conflict status.
+   *
+   * @param messageCode localized message code used for error resolution; must
+   *     not be {@code null}
+   * @param args optional arguments interpolated into the localized message
    */
   public ConflictException(
       final @NonNull LocalizedMessageCode messageCode, final Object... args) {
@@ -33,15 +36,18 @@ public class ConflictException extends BusinessException {
   }
 
   /**
-   * @param messageCode conflict message code
-   * @param httpStatus override HTTP status when a non-409 conflict response is
-   *     required
-   * @param args optional message arguments
+   * Creates a conflict exception with an underlying cause and an explicit HTTP
+   * status.
+   *
+   * @param messageCode conflict message code used for localized error
+   *     resolution; must not be {@code null}
+   * @param cause underlying cause of the conflict exception
+   * @param args optional arguments interpolated into the localized message
    */
   public ConflictException(
-      final @NonNull LocalizedMessageCode messageCode,
-      final HttpStatus httpStatus,
+      final LocalizedMessageCode messageCode,
+      final Throwable cause,
       final Object... args) {
-    super(messageCode, httpStatus, args);
+    super(messageCode, cause, args);
   }
 }
