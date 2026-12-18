@@ -1,6 +1,7 @@
 package com.nthn.tourflowbackend.common.audit;
 
 import com.nthn.tourflowbackend.modules.iam.model.Account;
+import com.nthn.tourflowbackend.modules.iam.repository.AccountRepository;
 import java.util.Optional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -35,6 +36,8 @@ public class AccountAuditorAware implements AuditorAware<Account> {
    */
   public static final String EMAIL = "email";
 
+  private final AccountRepository accountRepository;
+
   private final ApplicationContext applicationContext;
 
   //    @Value("${app.audit.default-admin-email}")
@@ -53,9 +56,7 @@ public class AccountAuditorAware implements AuditorAware<Account> {
     log.debug("Getting current auditor...");
     final Authentication authentication =
         SecurityContextHolder.getContext().getAuthentication();
-    // TODO: Retrieve the current auditor based on the authentication principal.
-    //        userRetrievalService =
-    // applicationContext.getBean(UserRetrievalService.class);
+
     // Use Optional to handle the authenticated user retrieval more concisely
     final Optional<Object> authOptional =
         Optional.ofNullable(authentication)
@@ -69,34 +70,9 @@ public class AccountAuditorAware implements AuditorAware<Account> {
           "Found authentication principal: {}",
           principal.getClass().getSimpleName());
 
-      // TODO: Handle different types of principals.
-      //            switch (authOptional.get()) {
-      //                case final AccountPrincipal userPrincipal -> {
-      //                    final Account user = userPrincipal.getAccount();
-      //
-      //                    log.debug(
-      //                            "AccountPrincipal found: userId={},
-      // email={}",
-      //
-      // Optional.ofNullable(user).map(Persistable::getId).orElse(null),
-      //
-      // Optional.ofNullable(user).map(User::getEmail).orElse(null));
-      //
-      //                    return Optional.ofNullable(user)
-      //                            .filter(u -> null != u.getId())
-      //                            .map(u ->
-      // userRetrievalService.findById(u.getId(), Function.identity()));
-      //                }
-      //                case final DefaultOAuth2User defaultOAuth2User -> {
-      //                    return userRetrievalService
-      //
-      // .findByEmail(defaultOAuth2User.getAttribute(EMAIL),
-      // Function.identity())
-      //                            .or(this::getDefaultAdminUser);
-      //                }
-      //                default -> {
-      //                }
-      //            }
+      if (principal instanceof final AccountPrincipal userPrincipal) {
+        return accountRepository.findByUsername(userPrincipal.getUsername());
+      }
     }
 
     log.debug(
