@@ -24,3 +24,8 @@ spring:
   web:
     locale: vi
     locale-resolver: accept_header
+security:
+  jwt:
+    secret: ${SECURITY_JWT_SECRET}
+    access-token-expiration-ms: 900000
+    refresh-token-expiration-ms: 604800000
