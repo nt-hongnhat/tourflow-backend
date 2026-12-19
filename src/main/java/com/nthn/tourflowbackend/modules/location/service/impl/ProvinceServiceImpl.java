@@ -50,7 +50,7 @@ public class ProvinceServiceImpl implements ProvinceService {
   @Override
   @Transactional
   public void deleteProvince(final Integer id) {
-    final ProvinceEntity province = (ProvinceEntity) requireProvince(id);
+    final Province province = (ProvinceEntity) requireProvince(id);
     if (districtRepository.existsByProvinceId(id)) {
       log.warn(
           "Province deletion rejected because active districts exist id={}",
