@@ -9,6 +9,8 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Repository;
 
 @Repository
@@ -32,6 +34,14 @@ public class NewsRepositoryImpl implements NewsRepository {
     return jpaRepository.findAllByActiveTrueOrderByCreatedDateDesc().stream()
         .map(News.class::cast)
         .toList();
+  }
+
+  @Override
+  public Page<News> searchActive(
+      final Integer tourGroupId, final String title, final Pageable pageable) {
+    return jpaRepository
+        .searchActive(tourGroupId, title, pageable)
+        .map(News.class::cast);
   }
 
   @Override

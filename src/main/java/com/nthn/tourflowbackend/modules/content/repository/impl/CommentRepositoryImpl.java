@@ -10,6 +10,8 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Repository;
 
 @Repository
@@ -21,6 +23,11 @@ public class CommentRepositoryImpl implements CommentRepository {
   @Override
   public void deleteById(final Integer id) {
     jpaRepository.deleteById(id);
+  }
+
+  @Override
+  public boolean existsByNewsId(final Integer newsId) {
+    return jpaRepository.existsByNews_Id(newsId);
   }
 
   @Override
@@ -39,6 +46,14 @@ public class CommentRepositoryImpl implements CommentRepository {
     return jpaRepository.findAllByNews_IdOrderByCreatedDateDesc(newsId).stream()
         .map(Comment.class::cast)
         .toList();
+  }
+
+  @Override
+  public Page<Comment> findPageByNewsId(
+      final Integer newsId, final Pageable pageable) {
+    return jpaRepository
+        .findAllByNews_IdOrderByCreatedDateDesc(newsId, pageable)
+        .map(Comment.class::cast);
   }
 
   @Override

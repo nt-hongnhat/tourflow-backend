@@ -8,6 +8,8 @@ import com.nthn.tourflowbackend.modules.content.repository.jpa.NewsImageJpaRepos
 import java.util.List;
 import java.util.Optional;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Repository;
 
 @Repository
@@ -22,10 +24,23 @@ public class NewsImageRepositoryImpl implements NewsImageRepository {
   }
 
   @Override
+  public boolean existsByNewsId(final Integer newsId) {
+    return jpaRepository.existsByNews_Id(newsId);
+  }
+
+  @Override
   public List<NewsImage> findAllByNewsIdOrderBySortOrder(final Integer newsId) {
     return jpaRepository.findAllByNews_IdOrderBySortOrderAsc(newsId).stream()
         .map(NewsImage.class::cast)
         .toList();
+  }
+
+  @Override
+  public Page<NewsImage> findPageByNewsId(
+      final Integer newsId, final Pageable pageable) {
+    return jpaRepository
+        .findAllByNews_IdOrderBySortOrderAsc(newsId, pageable)
+        .map(NewsImage.class::cast);
   }
 
   @Override

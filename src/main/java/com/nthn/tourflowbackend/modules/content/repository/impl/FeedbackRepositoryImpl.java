@@ -10,6 +10,8 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Repository;
 
 @Repository
@@ -39,6 +41,14 @@ public class FeedbackRepositoryImpl implements FeedbackRepository {
     return jpaRepository.findAllByTour_IdOrderByCreatedDateDesc(tourId).stream()
         .map(Feedback.class::cast)
         .toList();
+  }
+
+  @Override
+  public Page<Feedback> findPageByTourId(
+      final Integer tourId, final Pageable pageable) {
+    return jpaRepository
+        .findAllByTour_IdOrderByCreatedDateDesc(tourId, pageable)
+        .map(Feedback.class::cast);
   }
 
   @Override
