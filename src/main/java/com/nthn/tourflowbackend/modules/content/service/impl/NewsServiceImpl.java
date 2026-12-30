@@ -1,7 +1,6 @@
 package com.nthn.tourflowbackend.modules.content.service.impl;
 
 import com.nthn.tourflowbackend.common.constant.message.ContentMessageCode;
-import com.nthn.tourflowbackend.common.constant.message.IamMessageCode;
 import com.nthn.tourflowbackend.common.constant.message.TourMessageCode;
 import com.nthn.tourflowbackend.common.exception.ConflictException;
 import com.nthn.tourflowbackend.common.exception.ResourceNotFoundException;
@@ -15,11 +14,8 @@ import com.nthn.tourflowbackend.modules.content.repository.CommentRepository;
 import com.nthn.tourflowbackend.modules.content.repository.NewsImageRepository;
 import com.nthn.tourflowbackend.modules.content.repository.NewsRepository;
 import com.nthn.tourflowbackend.modules.content.service.NewsService;
-import com.nthn.tourflowbackend.modules.iam.model.Account;
-import com.nthn.tourflowbackend.modules.iam.repository.AccountRepository;
 import com.nthn.tourflowbackend.modules.tour.model.TourGroup;
 import com.nthn.tourflowbackend.modules.tour.repository.TourGroupRepository;
-import java.time.LocalDateTime;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
@@ -35,7 +31,6 @@ import org.springframework.transaction.annotation.Transactional;
 @RequiredArgsConstructor
 public class NewsServiceImpl implements NewsService {
 
-  private final AccountRepository accountRepository;
   private final CommentRepository commentRepository;
   private final NewsImageRepository newsImageRepository;
   private final NewsMapper newsMapper;
@@ -58,14 +53,13 @@ public class NewsServiceImpl implements NewsService {
   /** {@inheritDoc} */
   @Override
   @Transactional
-  public void deleteNews(final Integer id, final Integer actorAccountId) {
+  public void deleteNews(final Integer id) {
     final NewsEntity news = (NewsEntity) requireNews(id);
     if (commentRepository.existsByNewsId(id)
         || newsImageRepository.existsByNewsId(id)) {
       throw new ConflictException(ContentMessageCode.NEWS_HAS_ACTIVE_CONTENT);
     }
-    final Account actor = requireAccount(actorAccountId);
-    markDeleted(news, actor);
+    news.setDeleted(true);
     newsRepository.save(news);
     log.info("Soft-deleted News id={}", id);
   }
@@ -112,13 +106,6 @@ public class NewsServiceImpl implements NewsService {
     return newsMapper.toResponse(saved);
   }
 
-  /** Resolves the active account that performed a soft-delete operation. */
-  private Account requireAccount(final Integer id) {
-    return accountRepository
-        .findById(id)
-        .orElseThrow(() ->
-            new ResourceNotFoundException(IamMessageCode.ACCOUNT_NOT_FOUND));
-  }
 
   /** Resolves an active article, including articles not publicly displayed. */
   private News requireNews(final Integer id) {
@@ -137,10 +124,4 @@ public class NewsServiceImpl implements NewsService {
                 TourMessageCode.TOUR_GROUP_NOT_FOUND));
   }
 
-  /** Records deletion metadata and marks the managed entity for persistence. */
-  private static void markDeleted(final NewsEntity news, final Account actor) {
-    news.setDeletedDate(LocalDateTime.now());
-    news.setDeletedBy(actor);
-    news.setDeleted(true);
-  }
 }

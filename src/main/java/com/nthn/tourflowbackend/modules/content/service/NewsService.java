@@ -22,13 +22,12 @@ public interface NewsService {
    * content.
    *
    * @param id article identifier
-   * @param actorAccountId account performing the deletion
    * @throws com.nthn.tourflowbackend.common.exception.ResourceNotFoundException
-   *     if the article or actor does not exist
+   *     if the article does not exist
    * @throws com.nthn.tourflowbackend.common.exception.ConflictException if
    *     active comments or images still reference the article
    */
-  void deleteNews(Integer id, Integer actorAccountId);
+  void deleteNews(Integer id);
 
   /**
    * Loads an active article for public display.

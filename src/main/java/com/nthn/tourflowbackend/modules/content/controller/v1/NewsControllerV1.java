@@ -1,6 +1,5 @@
 package com.nthn.tourflowbackend.modules.content.controller.v1;
 
-import com.nthn.tourflowbackend.common.audit.AccountPrincipal;
 import com.nthn.tourflowbackend.modules.content.controller.NewsController;
 import com.nthn.tourflowbackend.modules.content.dto.NewsCreateRequest;
 import com.nthn.tourflowbackend.modules.content.dto.NewsResponse;
@@ -15,7 +14,6 @@ import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -50,11 +48,9 @@ public class NewsControllerV1 implements NewsController {
   @Override
   @DeleteMapping("/{id}")
   @PreAuthorize("hasAuthority('news:delete')")
-  public ResponseEntity<Void> deleteNews(
-      @PathVariable final Integer id,
-      @AuthenticationPrincipal final AccountPrincipal principal) {
+  public ResponseEntity<Void> deleteNews(@PathVariable final Integer id) {
     log.debug("Soft-deleting news article id={}", id);
-    newsService.deleteNews(id, principal.accountId());
+    newsService.deleteNews(id);
     return ResponseEntity.noContent().build();
   }
 

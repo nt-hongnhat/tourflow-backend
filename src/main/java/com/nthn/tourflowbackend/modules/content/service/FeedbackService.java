@@ -24,7 +24,8 @@ public interface FeedbackService {
       FeedbackCreateRequest request, Integer actorAccountId);
 
   /**
-   * Soft-deletes feedback after checking ownership or moderator authority.
+   * Soft-deletes feedback after checking ownership or moderator authority; the
+   * entity listener populates deletion audit metadata.
    *
    * @param id feedback identifier
    * @param actorAccountId authenticated account identifier

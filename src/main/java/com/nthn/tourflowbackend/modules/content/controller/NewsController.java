@@ -1,6 +1,5 @@
 package com.nthn.tourflowbackend.modules.content.controller;
 
-import com.nthn.tourflowbackend.common.audit.AccountPrincipal;
 import com.nthn.tourflowbackend.modules.content.dto.NewsCreateRequest;
 import com.nthn.tourflowbackend.modules.content.dto.NewsResponse;
 import com.nthn.tourflowbackend.modules.content.dto.NewsUpdateRequest;
@@ -24,10 +23,9 @@ public interface NewsController {
    * Soft-deletes an article when it has no active comments or images.
    *
    * @param id article identifier
-   * @param principal authenticated account performing the deletion
    * @return an empty HTTP 204 response
    */
-  ResponseEntity<Void> deleteNews(Integer id, AccountPrincipal principal);
+  ResponseEntity<Void> deleteNews(Integer id);
 
   /**
    * Loads a publicly active article.

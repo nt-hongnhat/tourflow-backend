@@ -18,7 +18,6 @@ import com.nthn.tourflowbackend.modules.content.service.CommentService;
 import com.nthn.tourflowbackend.modules.iam.model.Account;
 import com.nthn.tourflowbackend.modules.iam.repository.AccountRepository;
 import java.math.BigDecimal;
-import java.time.LocalDateTime;
 import java.util.Objects;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -65,9 +64,6 @@ public class CommentServiceImpl implements CommentService {
       final Integer id, final Integer actorAccountId, final boolean moderator) {
     final CommentEntity comment = (CommentEntity) requireComment(id);
     ensureOwnerOrModerator(comment, actorAccountId, moderator);
-    final Account actor = requireAccount(actorAccountId);
-    comment.setDeletedDate(LocalDateTime.now());
-    comment.setDeletedBy(actor);
     comment.setDeleted(true);
     commentRepository.save(comment);
     log.info("Soft-deleted Comment id={}", id);

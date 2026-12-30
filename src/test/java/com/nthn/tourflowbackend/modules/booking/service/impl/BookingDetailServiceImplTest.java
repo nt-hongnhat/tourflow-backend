@@ -147,12 +147,12 @@ class BookingDetailServiceImplTest {
   void setUp() {
     service =
         new BookingDetailServiceImpl(
+            bookingRepository,
+            departureRepository,
             detailMapper,
             detailRepository,
-            bookingRepository,
-            ticketSurchargeRepository,
-            departureRepository,
-            ticketRepository);
+            ticketRepository,
+            ticketSurchargeRepository);
   }
 
   private static BookingEntity booking(final Integer id) {

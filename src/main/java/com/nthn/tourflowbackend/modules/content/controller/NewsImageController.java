@@ -1,6 +1,5 @@
 package com.nthn.tourflowbackend.modules.content.controller;
 
-import com.nthn.tourflowbackend.common.audit.AccountPrincipal;
 import com.nthn.tourflowbackend.modules.content.dto.NewsImageCreateRequest;
 import com.nthn.tourflowbackend.modules.content.dto.NewsImageResponse;
 import com.nthn.tourflowbackend.modules.content.dto.NewsImageUpdateRequest;
@@ -22,13 +21,12 @@ public interface NewsImageController {
       @Valid NewsImageCreateRequest request);
 
   /**
-   * Soft-deletes an image and records the acting account.
+   * Soft-deletes an image and delegates audit metadata to the entity listener.
    *
    * @param id image identifier
-   * @param principal authenticated account performing the deletion
    * @return an empty HTTP 204 response
    */
-  ResponseEntity<Void> deleteNewsImage(Integer id, AccountPrincipal principal);
+  ResponseEntity<Void> deleteNewsImage(Integer id);
 
   /**
    * Loads an image belonging to an active article.

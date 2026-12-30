@@ -20,14 +20,14 @@ public interface NewsImageService {
   NewsImageResponse createNewsImage(NewsImageCreateRequest request);
 
   /**
-   * Soft-deletes an image and records the acting account.
+   * Soft-deletes an image and delegates deletion auditing to the entity
+   * listener.
    *
    * @param id image identifier
-   * @param actorAccountId account performing the deletion
    * @throws com.nthn.tourflowbackend.common.exception.ResourceNotFoundException
-   *     if the image or actor does not exist
+   *     if the image does not exist
    */
-  void deleteNewsImage(Integer id, Integer actorAccountId);
+  void deleteNewsImage(Integer id);
 
   /**
    * Loads an image attached to an active article.

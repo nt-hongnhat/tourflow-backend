@@ -1,6 +1,7 @@
 package com.nthn.tourflowbackend.modules.content.service.impl;
 
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -46,12 +47,14 @@ class CommentServiceImplTest {
   void moderatorCanSoftDeleteAnotherAccountsComment() {
     final CommentEntity comment = new CommentEntity().setId(4);
     comment.setAccount(new AccountEntity().setId(8));
-    final AccountEntity moderator = new AccountEntity().setId(9);
     when(commentRepository.findById(4)).thenReturn(Optional.of(comment));
-    when(accountRepository.findById(9)).thenReturn(Optional.of(moderator));
 
     service.deleteComment(4, 9, true);
 
+    assertTrue(comment.isDeleted());
+    assertTrue(comment.getDeletedDate().isEmpty());
+    assertTrue(comment.getDeletedBy().isEmpty());
+    verify(accountRepository, never()).findById(9);
     verify(commentRepository).save(comment);
     verify(commentRepository, never()).deleteById(4);
   }

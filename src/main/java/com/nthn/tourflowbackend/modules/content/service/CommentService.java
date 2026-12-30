@@ -24,7 +24,8 @@ public interface CommentService {
       CommentCreateRequest request, Integer actorAccountId);
 
   /**
-   * Soft-deletes a comment after checking ownership or moderator authority.
+   * Soft-deletes a comment after checking ownership or moderator authority; the
+   * entity listener populates deletion audit metadata.
    *
    * @param id comment identifier
    * @param actorAccountId authenticated account identifier

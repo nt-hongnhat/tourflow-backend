@@ -1,7 +1,6 @@
 package com.nthn.tourflowbackend.modules.content.service.impl;
 
 import com.nthn.tourflowbackend.common.constant.message.ContentMessageCode;
-import com.nthn.tourflowbackend.common.constant.message.IamMessageCode;
 import com.nthn.tourflowbackend.common.exception.ResourceNotFoundException;
 import com.nthn.tourflowbackend.modules.content.dto.NewsImageCreateRequest;
 import com.nthn.tourflowbackend.modules.content.dto.NewsImageResponse;
@@ -13,9 +12,6 @@ import com.nthn.tourflowbackend.modules.content.model.NewsImage;
 import com.nthn.tourflowbackend.modules.content.repository.NewsImageRepository;
 import com.nthn.tourflowbackend.modules.content.repository.NewsRepository;
 import com.nthn.tourflowbackend.modules.content.service.NewsImageService;
-import com.nthn.tourflowbackend.modules.iam.model.Account;
-import com.nthn.tourflowbackend.modules.iam.repository.AccountRepository;
-import java.time.LocalDateTime;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.jspecify.annotations.NonNull;
@@ -30,7 +26,6 @@ import org.springframework.transaction.annotation.Transactional;
 @RequiredArgsConstructor
 public class NewsImageServiceImpl implements NewsImageService {
 
-  private final AccountRepository accountRepository;
   private final NewsImageMapper newsImageMapper;
   private final NewsImageRepository newsImageRepository;
   private final NewsRepository newsRepository;
@@ -51,16 +46,8 @@ public class NewsImageServiceImpl implements NewsImageService {
   /** {@inheritDoc} */
   @Override
   @Transactional
-  public void deleteNewsImage(final Integer id, final Integer actorAccountId) {
+  public void deleteNewsImage(final Integer id) {
     final NewsImageEntity image = (NewsImageEntity) requireNewsImage(id);
-    final Account actor =
-        accountRepository
-            .findById(actorAccountId)
-            .orElseThrow(() ->
-                new ResourceNotFoundException(
-                    IamMessageCode.ACCOUNT_NOT_FOUND));
-    image.setDeletedDate(LocalDateTime.now());
-    image.setDeletedBy(actor);
     image.setDeleted(true);
     newsImageRepository.save(image);
     log.info("Soft-deleted NewsImage id={}", id);

@@ -19,7 +19,6 @@ import com.nthn.tourflowbackend.modules.iam.repository.AccountRepository;
 import com.nthn.tourflowbackend.modules.tour.model.Tour;
 import com.nthn.tourflowbackend.modules.tour.repository.TourRepository;
 import java.math.BigDecimal;
-import java.time.LocalDateTime;
 import java.util.Objects;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -66,9 +65,6 @@ public class FeedbackServiceImpl implements FeedbackService {
       final Integer id, final Integer actorAccountId, final boolean moderator) {
     final FeedbackEntity feedback = (FeedbackEntity) requireFeedback(id);
     ensureOwnerOrModerator(feedback, actorAccountId, moderator);
-    final Account actor = requireAccount(actorAccountId);
-    feedback.setDeletedDate(LocalDateTime.now());
-    feedback.setDeletedBy(actor);
     feedback.setDeleted(true);
     feedbackRepository.save(feedback);
     log.info("Soft-deleted Feedback id={}", id);

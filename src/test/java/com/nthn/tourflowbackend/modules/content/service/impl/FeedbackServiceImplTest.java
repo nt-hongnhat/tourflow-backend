@@ -1,6 +1,7 @@
 package com.nthn.tourflowbackend.modules.content.service.impl;
 
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -40,6 +41,22 @@ class FeedbackServiceImplTest {
 
     verify(accountRepository, never()).findById(9);
     verify(feedbackRepository, never()).save(feedback);
+  }
+
+  @Test
+  void moderatorCanSoftDeleteFeedbackWithoutAssigningAuditMetadataInService() {
+    final FeedbackEntity feedback = new FeedbackEntity().setId(6);
+    feedback.setAccount(new AccountEntity().setId(8));
+    when(feedbackRepository.findById(6)).thenReturn(Optional.of(feedback));
+
+    service.deleteFeedback(6, 9, true);
+
+    assertTrue(feedback.isDeleted());
+    assertTrue(feedback.getDeletedDate().isEmpty());
+    assertTrue(feedback.getDeletedBy().isEmpty());
+    verify(accountRepository, never()).findById(9);
+    verify(feedbackRepository).save(feedback);
+    verify(feedbackRepository, never()).deleteById(6);
   }
 
   @BeforeEach
