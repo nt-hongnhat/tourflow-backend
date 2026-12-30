@@ -9,6 +9,8 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Repository;
 
 @Repository
@@ -43,6 +45,18 @@ public class TourDepartureRepositoryImpl implements TourDepartureRepository {
         .stream()
         .map(TourDeparture.class::cast)
         .toList();
+  }
+
+  @Override
+  public Page<TourDeparture> search(
+      final Integer tourId,
+      final LocalDate departureDateFrom,
+      final LocalDate departureDateTo,
+      final String status,
+      final Pageable pageable) {
+    return jpaRepository
+        .search(tourId, departureDateFrom, departureDateTo, status, pageable)
+        .map(TourDeparture.class::cast);
   }
 
   @Override

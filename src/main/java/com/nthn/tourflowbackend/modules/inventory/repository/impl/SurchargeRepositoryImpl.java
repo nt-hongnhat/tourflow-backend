@@ -7,6 +7,8 @@ import com.nthn.tourflowbackend.modules.inventory.repository.jpa.SurchargeJpaRep
 import java.util.List;
 import java.util.Optional;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Repository;
 
 @Repository
@@ -33,6 +35,11 @@ public class SurchargeRepositoryImpl implements SurchargeRepository {
   @Override
   public Optional<Surcharge> findByName(final String name) {
     return jpaRepository.findByName(name).map(s -> s);
+  }
+
+  @Override
+  public Page<Surcharge> search(final String name, final Pageable pageable) {
+    return jpaRepository.search(name, pageable).map(Surcharge.class::cast);
   }
 
   @Override

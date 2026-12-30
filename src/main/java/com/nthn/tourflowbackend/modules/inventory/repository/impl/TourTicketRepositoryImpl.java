@@ -9,6 +9,8 @@ import com.nthn.tourflowbackend.modules.profile.entity.AgencyEntity;
 import java.util.List;
 import java.util.Optional;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Repository;
 
 @Repository
@@ -44,6 +46,17 @@ public class TourTicketRepositoryImpl implements TourTicketRepository {
   @Override
   public Optional<TourTicket> findByIdForUpdate(final Integer id) {
     return jpaRepository.findByIdForUpdate(id).map(t -> t);
+  }
+
+  @Override
+  public Page<TourTicket> search(
+      final Integer departureId,
+      final Integer agencyId,
+      final String name,
+      final Pageable pageable) {
+    return jpaRepository
+        .search(departureId, agencyId, name, pageable)
+        .map(TourTicket.class::cast);
   }
 
   @Override

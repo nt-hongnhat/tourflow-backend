@@ -10,6 +10,8 @@ import com.nthn.tourflowbackend.modules.inventory.repository.jpa.TicketSurcharge
 import java.util.List;
 import java.util.Optional;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Repository;
 
 @Repository
@@ -22,6 +24,12 @@ public class TicketSurchargeRepositoryImpl
   @Override
   public void deleteById(final TicketSurchargeId id) {
     jpaRepository.deleteById(id);
+  }
+
+  @Override
+  public boolean existsByIdIncludingDeleted(final TicketSurchargeId id) {
+    return jpaRepository.existsByIdIncludingDeleted(
+        id.tourTicketId(), id.surchargeId());
   }
 
   @Override
@@ -42,6 +50,16 @@ public class TicketSurchargeRepositoryImpl
   @Override
   public Optional<TicketSurcharge> findById(final TicketSurchargeId id) {
     return jpaRepository.findById(id).map(ts -> ts);
+  }
+
+  @Override
+  public Page<TicketSurcharge> search(
+      final Integer tourTicketId,
+      final Integer surchargeId,
+      final Pageable pageable) {
+    return jpaRepository
+        .search(tourTicketId, surchargeId, pageable)
+        .map(TicketSurcharge.class::cast);
   }
 
   @Override
