@@ -8,6 +8,8 @@ import com.nthn.tourflowbackend.modules.profile.entity.CustomerEntity;
 import java.util.List;
 import java.util.Optional;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Repository;
 
 @Repository
@@ -15,11 +17,6 @@ import org.springframework.stereotype.Repository;
 public class BookingRepositoryImpl implements BookingRepository {
 
   private final BookingJpaRepository jpaRepository;
-
-  @Override
-  public void deleteById(final Integer id) {
-    jpaRepository.deleteById(id);
-  }
 
   @Override
   public List<Booking> findAll() {
@@ -45,6 +42,22 @@ public class BookingRepositoryImpl implements BookingRepository {
   @Override
   public Optional<Booking> findById(final Integer id) {
     return jpaRepository.findById(id).map(b -> b);
+  }
+
+  @Override
+  public Optional<Booking> findByIdForUpdate(final Integer id) {
+    return jpaRepository.findByIdForUpdate(id).map(b -> b);
+  }
+
+  @Override
+  public Page<Booking> search(
+      final Integer customerId,
+      final Integer accountId,
+      final String paymentStatus,
+      final Pageable pageable) {
+    return jpaRepository
+        .search(customerId, accountId, paymentStatus, pageable)
+        .map(Booking.class::cast);
   }
 
   @Override

@@ -71,8 +71,8 @@ class TicketSurchargeServiceImplTest {
     service =
         new TicketSurchargeServiceImpl(
             surchargeRepository,
+            ticketRepository,
             ticketSurchargeMapper,
-            ticketSurchargeRepository,
-            ticketRepository);
+            ticketSurchargeRepository);
   }
 }

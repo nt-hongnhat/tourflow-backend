@@ -15,6 +15,7 @@ import org.springframework.http.HttpStatus;
 public enum InventoryMessageCode implements LocalizedMessageCode {
   DEPARTURE_IN_USE("INV420", HttpStatus.CONFLICT),
   DEPARTURE_NOT_FOUND("INV404", HttpStatus.NOT_FOUND),
+  DEPARTURE_CAPACITY_BELOW_BOOKED("INV441", HttpStatus.CONFLICT),
   DEPARTURE_NOT_OPEN("INV400", HttpStatus.BAD_REQUEST),
   DUPLICATE_SURCHARGE_NAME("INV429", HttpStatus.CONFLICT),
   INSUFFICIENT_SLOTS("INV409", HttpStatus.CONFLICT),

@@ -10,6 +10,8 @@ import java.util.List;
 import java.util.Optional;
 import java.util.stream.StreamSupport;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Repository;
 
 @Repository
@@ -17,11 +19,6 @@ import org.springframework.stereotype.Repository;
 public class BookingDetailRepositoryImpl implements BookingDetailRepository {
 
   private final BookingDetailJpaRepository jpaRepository;
-
-  @Override
-  public void deleteById(final Integer id) {
-    jpaRepository.deleteById(id);
-  }
 
   @Override
   public List<BookingDetail> findAllByBookingId(final Integer bookingId) {
@@ -40,6 +37,14 @@ public class BookingDetailRepositoryImpl implements BookingDetailRepository {
   @Override
   public Optional<BookingDetail> findById(final Integer id) {
     return jpaRepository.findById(id).map(d -> d);
+  }
+
+  @Override
+  public Page<BookingDetail> findPageByBookingId(
+      final Integer bookingId, final Pageable pageable) {
+    return jpaRepository
+        .findAllByBooking_IdOrderByIdAsc(bookingId, pageable)
+        .map(BookingDetail.class::cast);
   }
 
   @Override

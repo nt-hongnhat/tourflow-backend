@@ -8,6 +8,7 @@ import static org.mockito.Mockito.when;
 
 import com.nthn.tourflowbackend.common.exception.ConflictException;
 import com.nthn.tourflowbackend.modules.booking.entity.BookingDetailEntity;
+import com.nthn.tourflowbackend.modules.booking.entity.BookingEntity;
 import com.nthn.tourflowbackend.modules.booking.repository.BookingDetailRepository;
 import com.nthn.tourflowbackend.modules.inventory.dto.TourTicketCreateRequest;
 import com.nthn.tourflowbackend.modules.inventory.dto.TourTicketResponse;
@@ -74,9 +75,13 @@ class TourTicketServiceImplTest {
   @Test
   void deleteTicketRejectsActiveBookingDetails() {
     final TourTicketEntity ticket = new TourTicketEntity().setId(9);
-    when(ticketRepository.findById(9)).thenReturn(Optional.of(ticket));
+    final BookingDetailEntity detail = new BookingDetailEntity();
+    final BookingEntity booking = new BookingEntity();
+    booking.setPaymentStatus("PENDING");
+    detail.setBooking(booking);
+    when(ticketRepository.findByIdForUpdate(9)).thenReturn(Optional.of(ticket));
     when(bookingDetailRepository.findAllByTourTicketId(9))
-        .thenReturn(List.of(new BookingDetailEntity()));
+        .thenReturn(List.of(detail));
 
     assertThrows(ConflictException.class, () -> service.deleteTicket(9));
 
@@ -89,9 +94,9 @@ class TourTicketServiceImplTest {
         new TourTicketServiceImpl(
             agencyRepository,
             bookingDetailRepository,
-            ticketSurchargeRepository,
             departureRepository,
             ticketMapper,
-            ticketRepository);
+            ticketRepository,
+            ticketSurchargeRepository);
   }
 }

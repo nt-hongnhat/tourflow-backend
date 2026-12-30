@@ -5,6 +5,8 @@ import com.nthn.tourflowbackend.common.constant.message.TourMessageCode;
 import com.nthn.tourflowbackend.common.exception.ConflictException;
 import com.nthn.tourflowbackend.common.exception.InvalidStateException;
 import com.nthn.tourflowbackend.common.exception.ResourceNotFoundException;
+import com.nthn.tourflowbackend.modules.booking.model.BookingDetail;
+import com.nthn.tourflowbackend.modules.booking.repository.BookingDetailRepository;
 import com.nthn.tourflowbackend.modules.inventory.dto.TourDepartureCreateRequest;
 import com.nthn.tourflowbackend.modules.inventory.dto.TourDepartureResponse;
 import com.nthn.tourflowbackend.modules.inventory.dto.TourDepartureUpdateRequest;
@@ -35,6 +37,7 @@ public class TourDepartureServiceImpl implements TourDepartureService {
 
   private final TourDepartureMapper departureMapper;
   private final TourDepartureRepository departureRepository;
+  private final BookingDetailRepository bookingDetailRepository;
   private final TourTicketRepository ticketRepository;
   private final TourRepository tourRepository;
 
@@ -94,8 +97,14 @@ public class TourDepartureServiceImpl implements TourDepartureService {
   @Transactional
   public TourDepartureResponse updateDeparture(
       final Integer id, final TourDepartureUpdateRequest request) {
-    final TourDeparture departure = requireDeparture(id);
+    final TourDeparture departure = requireDepartureForUpdate(id);
     final Tour tour = requireActiveTour(request.tourId());
+    final long bookedSlots = countBookedSlots(id);
+    if (request.maxSlot() < bookedSlots
+        || request.availableSlot() > request.maxSlot() - bookedSlots) {
+      throw new ConflictException(
+          InventoryMessageCode.DEPARTURE_CAPACITY_BELOW_BOOKED);
+    }
     if (!Objects.equals(departure.getTour().getId(), request.tourId())
         && !ticketRepository.findAllByDepartureId(id).isEmpty()) {
       throw new ConflictException(InventoryMessageCode.DEPARTURE_IN_USE);
@@ -125,6 +134,30 @@ public class TourDepartureServiceImpl implements TourDepartureService {
   private @NonNull TourDeparture requireDeparture(final Integer id) {
     return departureRepository
         .findById(id)
+        .orElseThrow(() ->
+            new ResourceNotFoundException(
+                InventoryMessageCode.DEPARTURE_NOT_FOUND));
+  }
+
+  /** Counts ticket quantities on non-cancelled bookings for capacity checks. */
+  private long countBookedSlots(final Integer departureId) {
+    return ticketRepository.findAllByDepartureId(departureId).stream()
+        .flatMap(ticket ->
+            bookingDetailRepository
+                .findAllByTourTicketId(ticket.getId())
+                .stream())
+        .filter(detail ->
+            null != detail.getBooking()
+                && !"CANCELLED"
+                    .equalsIgnoreCase(detail.getBooking().getPaymentStatus()))
+        .mapToLong(BookingDetail::getQuantity)
+        .sum();
+  }
+
+  /** Resolves an active departure under a write lock for inventory updates. */
+  private @NonNull TourDeparture requireDepartureForUpdate(final Integer id) {
+    return departureRepository
+        .findByIdForUpdate(id)
         .orElseThrow(() ->
             new ResourceNotFoundException(
                 InventoryMessageCode.DEPARTURE_NOT_FOUND));

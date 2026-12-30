@@ -7,8 +7,12 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import com.nthn.tourflowbackend.common.exception.ConflictException;
+import com.nthn.tourflowbackend.modules.booking.entity.BookingDetailEntity;
+import com.nthn.tourflowbackend.modules.booking.entity.BookingEntity;
+import com.nthn.tourflowbackend.modules.booking.repository.BookingDetailRepository;
 import com.nthn.tourflowbackend.modules.inventory.dto.TourDepartureCreateRequest;
 import com.nthn.tourflowbackend.modules.inventory.dto.TourDepartureResponse;
+import com.nthn.tourflowbackend.modules.inventory.dto.TourDepartureUpdateRequest;
 import com.nthn.tourflowbackend.modules.inventory.entity.TourDepartureEntity;
 import com.nthn.tourflowbackend.modules.inventory.entity.TourTicketEntity;
 import com.nthn.tourflowbackend.modules.inventory.mapper.TourDepartureMapper;
@@ -30,6 +34,7 @@ class TourDepartureServiceImplTest {
 
   @Mock private TourDepartureMapper departureMapper;
   @Mock private TourDepartureRepository departureRepository;
+  @Mock private BookingDetailRepository bookingDetailRepository;
   private TourDepartureServiceImpl service;
   @Mock private TourTicketRepository ticketRepository;
   @Mock private TourRepository tourRepository;
@@ -76,7 +81,45 @@ class TourDepartureServiceImplTest {
         new TourDepartureServiceImpl(
             departureMapper,
             departureRepository,
-            tourRepository,
-            ticketRepository);
+            bookingDetailRepository,
+            ticketRepository,
+            tourRepository);
+  }
+
+  @Test
+  void updateDepartureRejectsCapacityBelowReservedBookingSlots() {
+    final TourEntity tour = new TourEntity().setId(3).setActive(true);
+    final TourDepartureEntity departure = new TourDepartureEntity();
+    departure.setId(8);
+    departure.setTour(tour);
+    departure.setAvailableSlot(8);
+    departure.setMaxSlot(10);
+    final TourTicketEntity ticket = new TourTicketEntity().setId(9);
+    final BookingEntity booking = new BookingEntity();
+    booking.setPaymentStatus("PENDING");
+    final BookingDetailEntity detail = new BookingDetailEntity();
+    detail.setBooking(booking);
+    detail.setQuantity(2);
+    when(departureRepository.findByIdForUpdate(8))
+        .thenReturn(Optional.of(departure));
+    when(tourRepository.findById(3)).thenReturn(Optional.of(tour));
+    when(ticketRepository.findAllByDepartureId(8)).thenReturn(List.of(ticket));
+    when(bookingDetailRepository.findAllByTourTicketId(9))
+        .thenReturn(List.of(detail));
+
+    assertThrows(
+        ConflictException.class,
+        () ->
+            service.updateDeparture(
+                8,
+                new TourDepartureUpdateRequest(
+                    3,
+                    LocalDate.parse("2026-08-01"),
+                    LocalDate.parse("2026-08-03"),
+                    10,
+                    9,
+                    "OPEN")));
+
+    verify(departureRepository, never()).save(departure);
   }
 }

@@ -59,8 +59,9 @@ public class TourTicketServiceImpl implements TourTicketService {
   @Override
   @Transactional
   public void deleteTicket(final Integer id) {
-    final TourTicket ticket = requireTicket(id);
-    if (!bookingDetailRepository.findAllByTourTicketId(id).isEmpty()
+    final TourTicket ticket = requireTicketForUpdate(id);
+    if (bookingDetailRepository.findAllByTourTicketId(id).stream()
+            .anyMatch(TourTicketServiceImpl::isReservedBookingDetail)
         || !ticketSurchargeRepository.findAllByTourTicketId(id).isEmpty()) {
       throw new ConflictException(InventoryMessageCode.TICKET_IN_USE);
     }
@@ -97,11 +98,13 @@ public class TourTicketServiceImpl implements TourTicketService {
   @Transactional
   public TourTicketResponse updateTicket(
       final Integer id, final TourTicketUpdateRequest request) {
-    final TourTicket ticket = requireTicket(id);
+    final TourTicket ticket = requireTicketForUpdate(id);
     final TourDeparture departure = requireDeparture(request.departureId());
     final Agency agency = requireActiveAgency(request.agencyId());
     final List<BookingDetail> bookings =
-        bookingDetailRepository.findAllByTourTicketId(id);
+        bookingDetailRepository.findAllByTourTicketId(id).stream()
+            .filter(TourTicketServiceImpl::isReservedBookingDetail)
+            .toList();
     if ((!Objects.equals(ticket.getDeparture().getId(), request.departureId())
             || !Objects.equals(ticket.getAgency().getId(), request.agencyId()))
         && !bookings.isEmpty()) {
@@ -156,8 +159,24 @@ public class TourTicketServiceImpl implements TourTicketService {
                 InventoryMessageCode.TICKET_NOT_FOUND));
   }
 
+  /** Resolves an active ticket under a write lock for inventory mutations. */
+  private @NonNull TourTicket requireTicketForUpdate(final Integer id) {
+    return ticketRepository
+        .findByIdForUpdate(id)
+        .orElseThrow(() ->
+            new ResourceNotFoundException(
+                InventoryMessageCode.TICKET_NOT_FOUND));
+  }
+
   /** Converts a blank optional filter to {@code null}. */
   private static @Nullable String normalizeFilter(final String value) {
     return Objects.isNull(value) || value.isBlank() ? null : value.strip();
+  }
+
+  /** Excludes cancelled bookings from active ticket usage checks. */
+  private static boolean isReservedBookingDetail(final BookingDetail detail) {
+    return null != detail.getBooking()
+        && !"CANCELLED"
+            .equalsIgnoreCase(detail.getBooking().getPaymentStatus());
   }
 }
