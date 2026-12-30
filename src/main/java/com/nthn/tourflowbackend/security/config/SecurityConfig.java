@@ -74,12 +74,14 @@ public class SecurityConfig {
                     "/api/tours/**",
                     "/api/locations/**",
                     "/api/news/**",
+                    "/api/v1/news/**",
                     "/api/v1/categories/**",
                     "/api/v1/tour-groups/**",
                     "/api/v1/tours/**",
                     "/api/v1/tour-destinations/**",
                     "/api/v1/tour-images/**",
-                    "/api/v1/tour-schedules/**")
+                    "/api/v1/tour-schedules/**",
+                    "/api/v1/news-images/**")
                 .permitAll()
                 .requestMatchers(
                     "/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html")
